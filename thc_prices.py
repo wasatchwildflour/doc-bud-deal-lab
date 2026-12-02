@@ -225,9 +225,18 @@ def label_thc_mg(name, amount, dosage, price=None):
         count = int(m.group(1))
     ml = re.search(r"(\d+(?:\.\d+)?)\s*ml", n + " " + (amount or ""), re.I)
     # per mL x volume: "(5.21mg THC per mL)", "[33.6mg x 30ml]"
-    m = re.search(MG + r"\s*(?:THC\s*)?per\s*ml", n, re.I) or re.search(MG + r"\s*x\s*\d", n, re.I)
+    m = re.search(MG + r"\s*(?:THC\s*)?per\s*ml", n, re.I)
     if m and ml:
         return float(m.group(1)) * float(ml.group(1))
+    # "[33.6mg x 30ml]" is usually per mL, but some labels mean the bottle total
+    # ("[140mg x 30ml]" on a $32 topical). Per mL that would be >30 mg per dollar,
+    # which no product here comes close to, so read it as the total instead.
+    m = re.search(MG + r"\s*x\s*\d", n, re.I)
+    if m and ml:
+        per_ml_total = float(m.group(1)) * float(ml.group(1))
+        if price and per_ml_total / price > 30:
+            return float(m.group(1))
+        return per_ml_total
     # per piece / shot / capsule / pill / patch x count
     m = re.search(MG + r"\s*(?:THC\s*)?per\s*(piece|shot|capsule|pill|gummy|tablet|serving|chew|mint|can|drink|patch)",
                   n, re.I)
