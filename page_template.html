@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Doc Bud's Deal Lab</title>
+<meta name="description" content="Utah dispensary deals ranked by price per mg of THC.">
+<meta name="theme-color" content="#fbfdf9">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Deal Lab">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<meta name="color-scheme" content="light">
+<style>
+/* Always a bright, light theme (even when the computer is in dark mode). */
+:root{
+  color-scheme: light;
+  --bg:#fbfdf9; --surface:#ffffff; --surface-2:#f6fbf7; --text:#2c4a40; --muted:#6f8a80; --line:#e3efe8;
+  --accent:#1fb37a; --accent-ink:#ffffff; --accent-soft:#e2f8ee; --good:#16a06c; --bad:#e2586b; --warn:#d98a12; --strike:#a7b8b1;
+  --pink:#ff8fb3; --pink-soft:#ffe8f0; --sun:#ffd257; --sun-soft:#fff6d9; --lav:#a99bff; --lav-soft:#f0edff; --sky:#7cc8ff;
+  --star:#ffbf1f; --new:#7b6cf6; --new-soft:#efecff;
+  --t1-bg:#1fb37a; --t1-fg:#ffffff; --t1-row:#f0fcf6; --t2-bg:#dcf7ea; --t2-fg:#138657;
+  --t3-bg:#f1f5f3; --t3-fg:#5e756d; --t4-bg:#fff0e0; --t4-fg:#c2700a; --zebra:#fcfefc;
+  --hero:linear-gradient(135deg,#dbfaec 0%,#fff9ea 50%,#ffeef5 78%,#eeeaff 100%);
+  --bubble:#ffffff; --shadow:0 2px 4px rgba(44,74,64,.04),0 10px 28px rgba(44,74,64,.07);
+  --display:"Fredoka","Nunito",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--text);font:16px/1.55 "Nunito",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;
+  background:radial-gradient(900px 500px at 8% -5%,#e4fbef 0%,transparent 60%),radial-gradient(800px 500px at 100% 0%,#fff1f6 0%,transparent 55%),var(--bg)}
+.wrap{max-width:1240px;margin:0 auto;padding-block:24px 64px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+select{padding:9px 14px;border:2px solid var(--line);border-radius:999px;background:var(--surface-2);color:var(--text);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+select:focus,.chip:focus-visible,.btn:focus-visible,.star:focus-visible,.mascot:focus-visible{outline:3px solid var(--accent-soft);outline-offset:2px}
+h2{font-family:var(--display);font-size:24px;font-weight:600;margin:40px 0 12px;display:flex;align-items:center;gap:10px}
+h2::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--pink);box-shadow:18px 0 0 var(--sun),36px 0 0 var(--accent);margin-right:40px}
+a{color:inherit}
+
+/* ---------- hero ---------- */
+.hero{position:relative;background:var(--hero);border:2px solid #fff;border-radius:28px;padding:30px 34px;display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center;overflow:hidden;box-shadow:var(--shadow)}
+.hero::before,.hero::after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+.hero::before{right:-70px;top:-90px;width:300px;height:300px;background:radial-gradient(circle,#fff 0%,rgba(255,255,255,0) 70%)}
+.hero::after{left:-60px;bottom:-110px;width:260px;height:260px;background:radial-gradient(circle,rgba(169,155,255,.25) 0%,rgba(169,155,255,0) 70%)}
+.hero > *{position:relative;z-index:1}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);background:#fff;border-radius:999px;padding:6px 14px 6px 8px;box-shadow:0 2px 8px rgba(31,179,122,.12)}
+.cross{display:inline-block;flex:none;width:18px;height:18px;border-radius:6px;background:var(--accent);position:relative}
+.cross::before,.cross::after{content:"";position:absolute;background:var(--accent-ink);border-radius:2px}
+.cross::before{left:7.5px;top:3.5px;width:3px;height:11px}
+.cross::after{left:3.5px;top:7.5px;width:11px;height:3px}
+h1{font-family:var(--display);font-size:clamp(34px,5vw,52px);line-height:1.05;font-weight:700;margin:14px 0 10px;color:#24463b}
+h1 em{font-style:normal;color:var(--accent);background:linear-gradient(transparent 62%,var(--sun-soft) 62%);padding:0 4px;border-radius:6px}
+.sub{color:var(--muted);margin:0;font-size:16px;max-width:620px}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.stat{background:#fff;border-radius:18px;padding:12px 16px;min-width:124px;box-shadow:0 2px 10px rgba(44,74,64,.06)}
+.stat b{display:block;font-family:var(--display);font-size:26px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--text)}
+.stat span{font-size:13px;color:var(--muted);font-weight:700}
+.stat:nth-child(1) b{color:#4fa3e0} .stat:nth-child(2) b{color:var(--accent)} .stat:nth-child(3) b{color:#e66a95} .stat:nth-child(4) b{color:#8a79f0}
+
+.doc{position:relative;display:flex;flex-direction:column;align-items:center;width:300px}
+.bubble{position:relative;background:var(--bubble);border:2px solid var(--pink-soft);border-radius:22px;padding:12px 16px;font-size:15px;line-height:1.45;box-shadow:0 6px 20px rgba(255,143,179,.18);width:100%;min-height:90px}
+.bubble::after{content:"";position:absolute;left:50%;bottom:-10px;width:16px;height:16px;background:var(--bubble);border-right:2px solid var(--pink-soft);border-bottom:2px solid var(--pink-soft);border-radius:0 0 5px 0;transform:translateX(-50%) rotate(45deg)}
+.bubble .who{display:flex;justify-content:space-between;align-items:center;font-family:var(--display);font-size:13px;font-weight:600;color:#e66a95;margin-bottom:2px}
+.bubble .next{border:0;background:var(--pink-soft);color:#d0507f;font:inherit;font-size:12px;font-weight:600;cursor:pointer;padding:2px 10px;border-radius:999px}
+.bubble .next:hover{background:var(--pink);color:#fff}
+.mascot{border:0;background:none;padding:0;margin-top:12px;cursor:pointer;width:200px}
+.mascot svg{display:block;width:100%;height:auto;overflow:visible;transform-origin:50% 100%;animation:bob 3s ease-in-out infinite}
+.mascot:hover svg{animation:wiggle .6s ease-in-out infinite}
+.glint{animation:glint 3s ease-in-out infinite}
+.spark{transform-box:fill-box;transform-origin:center;animation:twinkle 2.4s ease-in-out infinite}
+.spark.s2{animation-delay:.8s} .spark.s3{animation-delay:1.6s}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}
+@keyframes glint{0%,70%,100%{opacity:.3}80%{opacity:1}}
+@keyframes twinkle{0%,100%{transform:scale(.6);opacity:.5}50%{transform:scale(1.15);opacity:1}}
+@media (prefers-reduced-motion: reduce){.mascot svg,.glint,.spark{animation:none}}
+
+/* ---------- filters ---------- */
+.panel{margin-top:22px;background:var(--surface);border-radius:26px;padding:20px 22px;display:grid;gap:14px;box-shadow:var(--shadow)}
+.row{display:grid;grid-template-columns:92px 1fr;gap:12px;align-items:center}
+.row > .lbl{font-family:var(--display);font-size:15px;font-weight:600;color:var(--muted)}
+.controls{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--line);background:#fff;color:var(--text);border-radius:999px;padding:6px 15px;font:inherit;font-size:15px;font-weight:700;cursor:pointer;transition:transform .12s,border-color .15s,background .15s}
+.chip:hover{border-color:var(--accent);transform:translateY(-1px)}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 4px 12px rgba(31,179,122,.3)}
+.chip .n{opacity:.65;margin-left:6px;font-size:12px}
+input[type=search],input[type=number]{padding:10px 16px;border:2px solid var(--line);border-radius:999px;background:var(--surface-2);color:var(--text);font:inherit;font-size:15px;outline:none;transition:border-color .15s,box-shadow .15s}
+input[type=search]:focus,input[type=number]:focus{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+input[type=search]{flex:1 1 260px;min-width:0}
+input[type=number]{width:96px}
+label.tog,label.fld{display:flex;gap:8px;align-items:center;font-size:15px;font-weight:600;cursor:pointer}
+label.tog input{width:18px;height:18px;accent-color:var(--accent)}
+.btn{border:2px solid var(--line);background:#fff;color:var(--text);border-radius:999px;padding:8px 18px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+#csv{background:var(--sun-soft);border-color:var(--sun)}
+.actions{margin-left:auto;display:flex;gap:8px}
+
+/* ---------- doc's picks ---------- */
+.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:18px 0 24px}
+.card{min-width:0;background:var(--surface);border-radius:24px;padding:18px 20px;box-shadow:var(--shadow);position:relative;border-top:6px solid var(--c,var(--accent));transition:transform .15s}
+.card:hover{transform:translateY(-3px)}
+.card:nth-child(5n+1){--c:#1fb37a;--cs:#e2f8ee} .card:nth-child(5n+2){--c:#ff8fb3;--cs:#ffe8f0} .card:nth-child(5n+3){--c:#ffc53d;--cs:#fff6d9}
+.card:nth-child(5n+4){--c:#a99bff;--cs:#f0edff} .card:nth-child(5n+5){--c:#7cc8ff;--cs:#e6f4ff}
+.card .k{display:inline-flex;align-items:center;gap:6px;font-family:var(--display);font-size:14px;color:var(--text);font-weight:600;background:var(--cs,var(--accent-soft));border-radius:999px;padding:3px 12px 3px 4px}
+.card .k .cross{background:var(--c,var(--accent))}
+.card .v{font-family:var(--display);font-size:32px;font-weight:600;color:var(--good);margin:8px 0 2px}
+.card .v small{font-family:"Nunito",sans-serif;font-size:13px;font-weight:700;color:var(--muted)}
+.card .d{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card .d a{font-weight:600;text-decoration:none}
+.card .d a:hover{text-decoration:underline}
+
+/* ---------- legend + table ---------- */
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;font-size:13px;color:var(--muted);margin:0 0 10px}
+.tablewrap{background:var(--surface);border-radius:24px;overflow:auto;max-height:80vh;box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:13px 14px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:middle}
+tbody tr:nth-child(even) td{background:var(--zebra)}
+tbody tr.t1 td{background:var(--t1-row)}
+tbody tr:hover td{background:var(--accent-soft)}
+td.prod{white-space:normal;min-width:260px;max-width:420px}
+td.prod a{font-weight:700;text-decoration:none}
+td.prod a:hover{text-decoration:underline}
+th{position:sticky;top:0;z-index:1;background:var(--surface);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);box-shadow:0 1px 0 var(--line)}
+#head th{cursor:pointer;user-select:none}
+#head th:hover{color:var(--text)}
+th.num,td.num{text-align:right;font-variant-numeric:tabular-nums}
+th[aria-sort]{color:var(--accent)}
+th[aria-sort]::after{content:" ▲";font-size:9px}
+th[aria-sort="descending"]::after{content:" ▼"}
+tr:last-child td{border-bottom:none}
+.brand{font-size:13px;color:var(--muted)}
+.tags{margin-top:4px;display:flex;flex-wrap:wrap;gap:4px}
+.deal,.newb{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:1px 10px}
+.deal{background:var(--pink-soft) !important;color:#d0507f !important}
+.deal{background:var(--accent-soft);color:var(--accent)}
+.newb{background:var(--new-soft);color:var(--new)}
+.price{font-weight:700}
+s{color:var(--strike);font-size:13px;margin-left:5px;font-weight:400}
+.chg,.low,.lowp{display:block;font-size:12px;font-weight:500}
+.chg.down{color:var(--good)} .chg.up{color:var(--bad)}
+.low{color:var(--good);font-weight:700}
+.lowp{color:var(--muted)}
+.note{color:var(--warn);font-size:13px}
+.muted{color:var(--muted)}
+.tier{display:inline-flex;flex-direction:column;align-items:flex-end;gap:3px}
+.pill{display:inline-block;border-radius:999px;padding:4px 12px;font-weight:800;font-size:15px;background:var(--t3-bg);color:var(--t3-fg)}
+.tl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.t1 .pill,.pill.t1{background:var(--t1-bg);color:var(--t1-fg)}
+.t2 .pill,.pill.t2{background:var(--t2-bg);color:var(--t2-fg)}
+.t4 .pill,.pill.t4{background:var(--t4-bg);color:var(--t4-fg)}
+.t1 .tl{color:var(--good)}
+.star{border:0;background:none;cursor:pointer;font-size:20px;line-height:1;color:var(--line);padding:0}
+.star.on{color:var(--star)}
+.star:hover{color:var(--star)}
+td.st{width:34px;padding-right:0}
+.empty{text-align:center;color:var(--muted);padding:36px 16px !important;white-space:normal}
+.empty b{display:block;color:var(--text);font-size:16px;margin-bottom:2px}
+.cmp td{font-size:15px}
+.cmp td.best span{background:var(--t1-bg);color:var(--t1-fg);border-radius:8px;padding:4px 10px;font-weight:800}
+.cmp td.dim{color:var(--muted)}
+.foot{color:var(--muted);font-size:13px;margin-top:20px;max-width:900px}
+.more{display:block;margin:14px auto 0}
+@media (max-width:820px){
+  .hero{grid-template-columns:1fr;padding:22px 18px}
+  .doc{width:100%;flex-direction:row-reverse;align-items:flex-end;gap:10px}
+  .mascot{width:120px;flex:none;margin:0}
+  .bubble::after{left:auto;right:-8px;bottom:28px;transform:rotate(-45deg)}
+}
+@media (max-width:700px){
+  h1{font-size:34px}
+  h2{font-size:21px;margin-top:30px}
+  .hero{padding:20px 16px;border-radius:24px}
+  .sub{font-size:15px}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .stat{min-width:0;padding:10px 12px}
+  .stat b{font-size:22px}
+  .doc{gap:6px}
+  .mascot{width:104px}
+  .bubble{font-size:14px;min-height:0;padding:10px 12px}
+  .hero > *,.row > *,.doc > *{min-width:0}
+  .panel{padding:16px;border-radius:22px;gap:12px}
+  .row{grid-template-columns:1fr;gap:6px}
+  .row > .lbl{font-size:14px}
+  /* chip rows scroll sideways instead of stacking */
+  .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding:2px 16px 6px}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:none}
+  .controls{gap:10px 14px}
+  input[type=search]{flex-basis:100%}
+  label.fld{flex:1 1 40%}
+  label.fld input{flex:1;min-width:0;width:auto}
+  .actions{margin-left:0;width:100%}
+  .actions .btn{flex:1}
+  /* Doc's picks become a swipeable row */
+  .summary{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;margin-inline:-16px;padding:4px 16px 12px;scrollbar-width:none}
+  .summary::-webkit-scrollbar{display:none}
+  .card{flex:0 0 74%;min-width:0;scroll-snap-align:start;padding:14px;border-radius:20px}
+  .card:hover{transform:none}
+  .card .v{font-size:24px}
+  .card .k{font-size:12px}
+  .legend{font-size:12px;gap:6px 12px}
+  /* the deals table turns into a stack of cards */
+  .deals.tablewrap{max-height:none;overflow:visible;background:none;box-shadow:none;border-radius:0}
+  .deals table,.deals tbody{display:block}
+  .deals thead{display:none}
+  .deals tr{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px;background:var(--surface);border-radius:20px;padding:14px;margin-bottom:10px;box-shadow:var(--shadow)}
+  .deals tr.t1{background:linear-gradient(180deg,var(--t1-row),var(--surface) 70%)}
+  .deals td{display:block;padding:0;border:0;background:none !important;white-space:normal}
+  .deals td.st{width:24px;flex:none}
+  .deals td.prod{flex:1 1 calc(100% - 140px);min-width:0;max-width:none}
+  .deals td.pm{flex:0 0 92px}
+  .deals td.na{display:none}
+  .deals td.dt{flex:0 1 auto;max-width:100%;font-size:13px;background:var(--surface-2) !important;border-radius:999px;padding:3px 10px;text-align:left}
+  .deals td.dt::before{content:attr(data-label) " ";color:var(--muted);font-weight:600}
+  .deals td.dt span{display:inline;margin-left:4px}
+  .deals td.dt .price{margin-left:0}
+  .deals td.empty{flex:1 1 100%;text-align:center}
+  .cmp th{white-space:normal}
+  .cmp th,.cmp td{padding:10px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div>
+      <span class="eyebrow"><span class="cross"></span>THC price lab</span>
+      <h1>Doc Bud's <em>Deal Lab</em></h1>
+      <p class="sub" id="sub"></p>
+      <div class="stats" id="stats"></div>
+    </div>
+    <div class="doc">
+      <div class="bubble" aria-live="polite"><div class="who">Doc Bud says <button class="next" id="nextTip">Next tip →</button></div><span id="tip"></span></div>
+      <button class="mascot" id="mascot" aria-label="Doc Bud, the deal-hunting bud in a lab coat. Click for another tip.">
+        <svg viewBox="-6 -12 214 238" role="img" aria-hidden="true">
+          <!-- sparkles -->
+          <path class="spark" d="M24 30 Q25.8 37.2 33 39 Q25.8 40.8 24 48 Q22.2 40.8 15 39 Q22.2 37.2 24 30Z" fill="#ffd257"/>
+          <path class="spark s2" d="M150 -6 Q151.4 -0.4 157 1 Q151.4 2.4 150 8 Q148.6 2.4 143 1 Q148.6 -0.4 150 -6Z" fill="#a99bff"/>
+          <path class="spark s3" d="M12 112 Q13.2 116.8 18 118 Q13.2 119.2 12 124 Q10.8 119.2 6 118 Q10.8 116.8 12 112Z" fill="#ff8fb3"/>
+          <path class="spark s2" d="M196 110 Q197.2 114.8 202 116 Q197.2 117.2 196 122 Q194.8 117.2 190 116 Q194.8 114.8 196 110Z" fill="#7cc8ff"/>
+          <!-- ground shadow -->
+          <ellipse cx="100" cy="219" rx="48" ry="6" fill="#2c4a40" opacity=".08"/>
+          <!-- legs + sneakers -->
+          <rect x="83" y="194" width="12" height="18" rx="6" fill="#6cc46a"/>
+          <rect x="105" y="194" width="12" height="18" rx="6" fill="#6cc46a"/>
+          <path d="M74 216 q0 -9 13 -9 q9 0 10 9z" fill="#ff8fb3"/>
+          <path d="M126 216 q0 -9 -13 -9 q-9 0 -10 9z" fill="#ff8fb3"/>
+          <rect x="73" y="214" width="25" height="4" rx="2" fill="#fff" stroke="#f2c6d6" stroke-width="1"/>
+          <rect x="102" y="214" width="25" height="4" rx="2" fill="#fff" stroke="#f2c6d6" stroke-width="1"/>
+          <!-- lab coat -->
+          <path d="M58 120 Q100 106 142 120 L151 194 Q151 202 142 202 L58 202 Q49 202 49 194 Z" fill="#ffffff" stroke="#cfe6dc" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M85 117 L100 148 L115 117 Z" fill="#9be08a"/>
+          <path d="M84 116 L100 150 L116 116" fill="none" stroke="#cfe6dc" stroke-width="2.5" stroke-linejoin="round"/>
+          <line x1="100" y1="150" x2="100" y2="201" stroke="#e3f0ea" stroke-width="2"/>
+          <circle cx="105" cy="165" r="2.4" fill="#ffc53d"/><circle cx="105" cy="180" r="2.4" fill="#ffc53d"/>
+          <rect x="117" y="151" width="21" height="16" rx="5" fill="#f6fbf8" stroke="#cfe6dc" stroke-width="2"/>
+          <rect x="121.5" y="140" width="5" height="15" rx="2.5" fill="#7cc8ff"/>
+          <rect x="129" y="143" width="5" height="12" rx="2.5" fill="#ff8fb3"/>
+          <path d="M76.5 147 c-6 -4 -9 -7 -9 -10.5 c0 -2.5 2 -4.3 4.3 -4.3 c2 0 3.6 1.2 4.7 2.8 c1.1 -1.6 2.7 -2.8 4.7 -2.8 c2.3 0 4.3 1.8 4.3 4.3 c0 3.5 -3 6.5 -9 10.5z" fill="#ff8fb3"/>
+          <!-- left arm + clipboard -->
+          <path d="M62 127 Q45 146 50 165" fill="none" stroke="#cfe6dc" stroke-width="17" stroke-linecap="round"/>
+          <path d="M62 127 Q45 146 50 165" fill="none" stroke="#ffffff" stroke-width="12.5" stroke-linecap="round"/>
+          <rect x="21" y="147" width="33" height="43" rx="7" fill="#ffd98a" stroke="#f0b94a" stroke-width="2"/>
+          <rect x="25.5" y="154" width="24" height="31" rx="4" fill="#ffffff"/>
+          <rect x="31.5" y="143" width="12" height="7" rx="3.5" fill="#a99bff"/>
+          <path d="M29.5 162 l3 3 5-6" fill="none" stroke="#1fb37a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="40" y1="162" x2="46" y2="162" stroke="#d9e9e2" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M29.5 171 l3 3 5-6" fill="none" stroke="#1fb37a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="40" y1="171" x2="46" y2="171" stroke="#d9e9e2" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M37.5 183 c-3.5 -2.4 -5.3 -4 -5.3 -6 c0 -1.5 1.2 -2.5 2.5 -2.5 c1.2 0 2.1 .7 2.8 1.6 c.7 -.9 1.6 -1.6 2.8 -1.6 c1.3 0 2.5 1 2.5 2.5 c0 2 -1.8 3.6 -5.3 6z" fill="#ff8fb3"/>
+          <circle cx="51" cy="167" r="7.5" fill="#8fdc7a" stroke="#5bb766" stroke-width="2"/>
+          <!-- right arm + magnifier -->
+          <path d="M138 127 Q158 121 163 101" fill="none" stroke="#cfe6dc" stroke-width="17" stroke-linecap="round"/>
+          <path d="M138 127 Q158 121 163 101" fill="none" stroke="#ffffff" stroke-width="12.5" stroke-linecap="round"/>
+          <line x1="166" y1="92" x2="173" y2="78" stroke="#a99bff" stroke-width="7" stroke-linecap="round"/>
+          <circle cx="164" cy="97" r="7.5" fill="#8fdc7a" stroke="#5bb766" stroke-width="2"/>
+          <circle cx="180" cy="60" r="17" fill="#e6f6ff" stroke="#a99bff" stroke-width="5"/>
+          <text x="180" y="67.5" font-size="20" font-weight="800" fill="#1fb37a" text-anchor="middle" font-family="Fredoka,system-ui,sans-serif">¢</text>
+          <path class="glint" d="M169 54 q3 -8 11 -10" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/>
+          <!-- bud head: outline layer, side leaves, fill layer -->
+          <g fill="#5bb766">
+            <circle cx="100" cy="84" r="36.5"/><circle cx="70" cy="92" r="24.5"/><circle cx="130" cy="92" r="24.5"/>
+            <circle cx="82" cy="56" r="24.5"/><circle cx="118" cy="56" r="24.5"/><circle cx="100" cy="38" r="20.5"/><circle cx="100" cy="20" r="12.5"/>
+          </g>
+          <path d="M50 100 q-20 0 -28 -12 q18 -2 30 6z" fill="#7ccc6c" stroke="#5bb766" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M150 100 q20 0 28 -12 q-18 -2 -30 6z" fill="#7ccc6c" stroke="#5bb766" stroke-width="2" stroke-linejoin="round"/>
+          <g fill="#8fdc7a">
+            <circle cx="100" cy="84" r="34"/><circle cx="70" cy="92" r="22"/><circle cx="130" cy="92" r="22"/>
+            <circle cx="82" cy="56" r="22"/><circle cx="118" cy="56" r="22"/><circle cx="100" cy="38" r="18"/><circle cx="100" cy="20" r="10"/>
+          </g>
+          <g fill="#7acd6c" opacity=".7">
+            <circle cx="76" cy="50" r="6"/><circle cx="124" cy="50" r="5"/><circle cx="104" cy="30" r="4.5"/><circle cx="60" cy="98" r="5"/>
+            <circle cx="140" cy="100" r="5.5"/><circle cx="132" cy="70" r="3.5"/>
+          </g>
+          <ellipse cx="80" cy="44" rx="9" ry="5" fill="#ffffff" opacity=".45" transform="rotate(-30 80 44)"/>
+          <ellipse cx="96" cy="17" rx="4" ry="2.4" fill="#ffffff" opacity=".5" transform="rotate(-30 96 17)"/>
+          <g fill="#f6fff0">
+            <circle cx="92" cy="50" r="1.6"/><circle cx="112" cy="40" r="1.4"/><circle cx="66" cy="80" r="1.5"/><circle cx="136" cy="62" r="1.6"/><circle cx="120" cy="110" r="1.4"/><circle cx="72" cy="64" r="1.3"/>
+          </g>
+          <g fill="none" stroke="#ffa25c" stroke-width="2.4" stroke-linecap="round">
+            <path d="M100 12 q-5 -7 1 -11"/><path d="M80 38 q-7 -5 -4 -12"/><path d="M120 37 q7 -5 4 -12"/>
+            <path d="M54 80 q-8 -1 -10 -8"/><path d="M146 80 q8 -1 10 -8"/><path d="M108 24 q5 -4 9 -2"/>
+          </g>
+          <!-- happy face -->
+          <path d="M79 69 q8 -7 17 -2" fill="none" stroke="#3d6b5c" stroke-width="2.8" stroke-linecap="round"/>
+          <path d="M104 67 q9 -5 17 2" fill="none" stroke="#3d6b5c" stroke-width="2.8" stroke-linecap="round"/>
+          <circle cx="88" cy="85" r="11" fill="#ffffff" fill-opacity=".75" stroke="#a99bff" stroke-width="3"/>
+          <circle cx="112" cy="85" r="11" fill="#ffffff" fill-opacity=".75" stroke="#a99bff" stroke-width="3"/>
+          <path d="M98.5 84 q1.5 -3 3 0" fill="none" stroke="#a99bff" stroke-width="2.6"/>
+          <ellipse cx="88" cy="86" rx="5" ry="5.8" fill="#2c4a40"/><ellipse cx="112" cy="86" rx="5" ry="5.8" fill="#2c4a40"/>
+          <circle cx="90" cy="83.6" r="2" fill="#fff"/><circle cx="114" cy="83.6" r="2" fill="#fff"/>
+          <circle cx="86.4" cy="88.6" r="1" fill="#fff"/><circle cx="110.4" cy="88.6" r="1" fill="#fff"/>
+          <ellipse cx="74" cy="101" rx="7" ry="4.2" fill="#ff8fb3" opacity=".7"/>
+          <ellipse cx="126" cy="101" rx="7" ry="4.2" fill="#ff8fb3" opacity=".7"/>
+          <path d="M90 100 q10 14 20 0 q-10 3 -20 0z" fill="#7a3a48" stroke="#7a3a48" stroke-width="1.5" stroke-linejoin="round"/>
+          <path d="M95 106 q5 -4.5 10 0 q-5 3.5 -10 0z" fill="#ff8fa3"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="panel">
+    <div class="row"><span class="lbl">Store</span><div class="chips" id="stores"></div></div>
+    <div class="row"><span class="lbl">Category</span><div class="chips" id="chips"></div></div>
+    <div class="row"><span class="lbl">Search</span><div class="controls">
+      <input type="search" id="q" placeholder="Product, brand or strain…">
+      <label class="fld">Max price $<input type="number" id="maxPrice" min="0" step="5" placeholder="any"></label>
+      <label class="fld">Min THC %<input type="number" id="minThc" min="0" max="100" step="1" placeholder="any"></label>
+    </div></div>
+    <div class="row"><span class="lbl">Show</span><div class="controls">
+      <label class="tog"><input type="checkbox" id="sale"> On sale</label>
+      <label class="tog"><input type="checkbox" id="drops"> Price dropped</label>
+      <label class="tog"><input type="checkbox" id="newOnly"> New</label>
+      <label class="tog"><input type="checkbox" id="favs"> ★ Favorites</label>
+      <label class="tog"><input type="checkbox" id="showAll"> Show all products</label>
+      <label class="fld">Sort <select id="sortSel">
+        <option value="per_mg:1">Best value first</option>
+        <option value="price:1">Lowest price</option>
+        <option value="thc_mg:-1">Most THC (mg)</option>
+        <option value="thc_sort:-1">Highest THC %</option>
+        <option value="name:1">Name A–Z</option>
+      </select></label>
+      <span class="actions"><button class="btn" id="reset">Clear filters</button><button class="btn" id="csv">Download CSV</button></span>
+    </div></div>
+  </div>
+
+  <h2>Doc's picks</h2>
+  <div class="summary" id="summary"></div>
+
+  <div class="legend"><span id="legendLead"></span>
+    <span><span class="pill t1">Best</span> cheapest 10% of its category</span>
+    <span><span class="pill t2">Great</span> next 20%</span>
+    <span class="allonly"><span class="pill">Fair</span> middle</span>
+    <span class="allonly"><span class="pill t4">Pricey</span> most expensive 30%</span>
+  </div>
+
+  <div class="tablewrap deals">
+    <table>
+      <thead><tr id="head"></tr></thead>
+      <tbody id="body"></tbody>
+    </table>
+  </div>
+  <button class="btn more" id="more" hidden></button>
+
+  <h2>Store showdown: cheapest ¢ per mg THC</h2>
+  <div class="tablewrap"><table class="cmp" id="cmp"></table></div>
+
+  <p class="foot">THC mg for flower, vapes and concentrates = grams × 1000 × THC %. Edibles, tinctures, beverages and topicals use the total THC mg from the label (for The Flower Shop, per-piece mg × pack count). Prices are current sale prices before tax; check the deal tag, since some Flower Shop specials are delivery-only or one day only. Lab % is a label value, so real potency can differ. Price changes compare against the last scan from an earlier day; "Lowest seen" counts every scan since you started running this. Favorites are saved in this browser.</p>
+</div>
+
+<script>
+// The local page has the price list embedded; the shared web version loads it from data.json.
+const EMBEDDED = /*__DATA__*/null;
+if (EMBEDDED) boot(EMBEDDED);
+else fetch("data.json").then(r => { if (!r.ok) throw r.status; return r.json(); }).then(boot)
+  .catch(() => { document.getElementById("sub").textContent = "The price list didn't load. Refresh the page to try again."; });
+
+function boot(DATA){
+const items = DATA.items;
+const $ = id => document.getElementById(id);
+const fmt$ = v => v == null ? "—" : "$" + v.toFixed(2);
+const fmtC = v => v == null ? "—" : (v*100).toFixed(v < 0.1 ? 2 : 1) + "¢";
+const esc = s => String(s??"").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const clip = (s, n=48) => s.length > n ? s.slice(0, n-1).trim() + "…" : s;
+const PAGE = 300;
+
+const STORES = ["All stores", ...new Set(items.map(i => i.store))];
+const CATS = ["All","Flower","Vapes","Concentrates","Edibles","Tinctures","Beverages","Topicals"];
+const nNew = items.filter(i => i.is_new).length, nDrop = items.filter(i => i.prev_price != null && i.price < i.prev_price).length;
+$("sub").textContent = `Fresh prices from ${STORES.length-1} Utah dispensaries, scanned ${DATA.scanned}. Every product is ranked by price per mg of THC, so lower means more THC for your money.` +
+  (DATA.first_run ? " Price tracking started with this scan." : "");
+
+const DEFAULTS = {store:"All stores", cat:"All", q:"", sale:false, showAll:false, drops:false, newOnly:false, favs:false, maxPrice:"", minThc:"", sort:"per_mg", dir:1};
+let state = {...DEFAULTS};
+try { Object.assign(state, JSON.parse(localStorage.getItem("thcState2")||"{}")); } catch(e){}
+if (!STORES.includes(state.store)) state.store = "All stores";
+let favs = new Set();
+try { favs = new Set(JSON.parse(localStorage.getItem("thcFavs")||"[]")); } catch(e){}
+let shown = PAGE;
+
+const COLS = [
+  {k:"fav",label:"★"},
+  {k:"name",label:"Product"},
+  {k:"per_mg",label:"Price per mg THC",num:true},
+  {k:"price",label:"Price",num:true},
+  {k:"size",label:"Size"},
+  {k:"thc_sort",label:"THC",num:true},
+  {k:"thc_mg",label:"THC mg",num:true},
+  {k:"store",label:"Store"},
+  {k:"category",label:"Category"},
+  {k:"per_g",label:"$ / gram",num:true},
+];
+items.forEach(i => {
+  i.key = [i.store, i.url, i.variant, i.grams].join("|");
+  i.size = i.grams ? (i.grams + " g") : (i.variant || "");
+  i.thc_sort = i.thc_pct != null ? i.thc_pct : (i.thc_mg || null);
+  i.dropped = i.prev_price != null && i.price < i.prev_price;
+});
+// Value tier: rank each item's $/mg against every listing in its category (all stores).
+const TIERS = {1:"Best value", 2:"Great", 3:"Fair", 4:"Pricey"};
+Object.values(items.reduce((g,i) => { if (i.per_mg!=null) (g[i.category] ||= []).push(i); return g; }, {})).forEach(list => {
+  list.sort((a,b) => a.per_mg - b.per_mg);
+  list.forEach((i, n) => { const p = list.length > 1 ? n / (list.length - 1) : 0;
+    i.tier = p < .10 ? 1 : p < .30 ? 2 : p < .70 ? 3 : 4; });
+});
+const nDeals = items.filter(i => i.tier && i.tier <= 2).length;
+const nBest = items.filter(i => i.tier === 1).length;
+$("stats").innerHTML = [
+  [items.length.toLocaleString(), "listings checked"],
+  [nDeals.toLocaleString(), "good deals found", true],
+  [nBest.toLocaleString(), "best-value picks"],
+  DATA.first_run ? [STORES.length-1, "stores scanned"] : [nDrop, "price drops"],
+].map(([v,l,hl]) => `<div class="stat${hl?" hl":""}"><b>${v}</b><span>${l}</span></div>`).join("");
+
+// Doc Bud's tips, built from today's data.
+const bestIn = c => items.filter(i => i.category===c && i.per_mg!=null).sort((a,b)=>a.per_mg-b.per_mg)[0];
+const TIPS = [`I checked ${items.length.toLocaleString()} listings across ${STORES.length-1} stores and kept only the ${nDeals} that are actually good deals.`];
+[["Flower","flower"],["Vapes","vape"],["Edibles","edible"],["Concentrates","concentrate"]].forEach(([c, word]) => {
+  const b = bestIn(c);
+  if (b) TIPS.push(`Top ${word} pick: ${clip(b.name)} at ${b.store}, only ${fmtC(b.per_mg)} per mg of THC.`);
+});
+if (nDrop) TIPS.push(`${nDrop} prices dropped since my last check. Tick “Price dropped” to see them.`);
+if (nNew) TIPS.push(`${nNew} new listings showed up since my last scan. Tick “New” to see them.`);
+TIPS.push("Bigger sizes usually cost less per mg. Check the 14 g and 28 g options before buying an eighth.",
+          "Deal tags like “Friday Special” can be one day only or delivery only. Always read the fine print.",
+          "Tap the ★ on anything you like and I'll keep it on your Favorites shelf.",
+          "A higher THC % isn't always the better deal. Compare the price per mg instead.");
+let tipN = 0;
+const showTip = () => { $("tip").textContent = TIPS[tipN % TIPS.length]; };
+const nextTip = () => { tipN++; showTip(); };
+$("mascot").onclick = nextTip; $("nextTip").onclick = nextTip;
+showTip();
+
+function save(){
+  try{ localStorage.setItem("thcState2", JSON.stringify(state)); localStorage.setItem("thcFavs", JSON.stringify([...favs])); }catch(e){}
+}
+
+// By default only Best and Great deals are shown; "Show all products" brings back the rest.
+const isDeal = i => state.showAll || (i.tier != null && i.tier <= 2);
+const inStore = i => state.store === "All stores" || i.store === state.store;
+const inCat = (i, c) => c === "All" ? i.category !== "Accessories" && i.category !== "Other" : i.category === c;
+function filtered(){
+  const q = state.q.toLowerCase().trim();
+  const maxP = parseFloat(state.maxPrice), minT = parseFloat(state.minThc);
+  return items.filter(i => inStore(i) && inCat(i, state.cat) &&
+    isDeal(i) &&
+    (!state.sale || (i.regular && i.regular > i.price)) &&
+    (!state.drops || i.dropped) &&
+    (!state.newOnly || i.is_new) &&
+    (!state.favs || favs.has(i.key)) &&
+    (isNaN(maxP) || (i.price != null && i.price <= maxP)) &&
+    (isNaN(minT) || (i.thc_pct != null && i.thc_pct >= minT)) &&
+    (!q || q.split(/\s+/).every(w => (i.name + " " + i.brand + " " + i.store).toLowerCase().includes(w)))
+  );
+}
+
+function chip(label, n, on, click){
+  const b = document.createElement("button");
+  b.className = "chip"; b.setAttribute("aria-pressed", on);
+  b.innerHTML = `${esc(label)}<span class="n">${n}</span>`;
+  b.onclick = click;
+  return b;
+}
+function renderChips(){
+  $("stores").replaceChildren(...STORES.map(s => chip(s,
+    items.filter(i => (s==="All stores" || i.store===s) && inCat(i, state.cat) && isDeal(i)).length,
+    state.store===s, () => { state.store = s; shown = PAGE; save(); render(); })));
+  $("chips").replaceChildren(...CATS.map(c => chip(c,
+    items.filter(i => inStore(i) && inCat(i, c) && isDeal(i)).length,
+    state.cat===c, () => { state.cat = c; shown = PAGE; save(); render(); })));
+}
+
+function renderHead(){
+  $("head").replaceChildren(...COLS.map(c => {
+    const th = document.createElement("th");
+    th.textContent = c.label; if (c.num) th.className = "num";
+    if (c.k === "fav") { th.title = "Favorites"; return th; }
+    if (state.sort === c.k) th.setAttribute("aria-sort", state.dir>0 ? "ascending" : "descending");
+    th.onclick = () => { if (state.sort===c.k) state.dir*=-1; else { state.sort=c.k; state.dir = c.k==="thc_sort"||c.k==="thc_mg" ? -1 : 1; } save(); render(); };
+    return th;
+  }));
+}
+
+function priceCell(i){
+  let h = `<span class="price">${fmt$(i.price)}</span>`;
+  if (i.regular && i.regular > i.price) h += `<s>${fmt$(i.regular)}</s>`;
+  if (i.prev_price != null) {
+    const d = i.price - i.prev_price;
+    h += `<span class="chg ${d<0?"down":"up"}">${d<0?"▼":"▲"} ${fmt$(Math.abs(d))} since last scan</span>`;
+  }
+  if (i.low_price != null && i.history && i.history.length > 1 && i.price <= i.low_price) h += `<span class="low">Lowest seen</span>`;
+  else if (i.low_price != null && i.price > i.low_price) h += `<span class="lowp">Low ${fmt$(i.low_price)}</span>`;
+  return h;
+}
+
+function renderCompare(){
+  const stores = STORES.slice(1);
+  const cats = CATS.slice(1).filter(c => items.some(i => i.category===c && i.per_mg!=null));
+  let h = `<thead><tr><th>Category</th>${stores.map(s=>`<th class="num">${esc(s)}</th>`).join("")}</tr></thead><tbody>`;
+  cats.forEach(c => {
+    const best = stores.map(s => items.filter(i => i.store===s && i.category===c && i.per_mg!=null).reduce((m,i)=> !m || i.per_mg<m.per_mg ? i : m, null));
+    const low = Math.min(...best.filter(Boolean).map(b=>b.per_mg));
+    h += `<tr><td>${esc(c)}</td>${best.map(b => b
+      ? `<td class="num ${b.per_mg===low?"best":""}" title="${esc(b.name)} · ${esc(b.size)} · ${fmt$(b.price)}"><span>${fmtC(b.per_mg)}</span></td>`
+      : `<td class="num dim">—</td>`).join("")}</tr>`;
+  });
+  $("cmp").innerHTML = h + "</tbody>";
+}
+
+let lastRows = [];
+function render(){
+  renderChips(); renderHead();
+  ["q","maxPrice","minThc"].forEach(k => { if (document.activeElement !== $(k)) $(k).value = state[k]; });
+  ["sale","showAll","drops","newOnly","favs"].forEach(k => $(k).checked = state[k]);
+  const sv = state.sort + ":" + state.dir;
+  if (![...$("sortSel").options].some(o => o.value === sv)) { const o = document.createElement("option"); o.value = sv; o.textContent = "Custom (table header)"; $("sortSel").add(o); }
+  $("sortSel").value = sv;
+  $("legendLead").textContent = state.showAll ? "Showing every product. Value rating:" : "Showing only the good deals:";
+  document.querySelectorAll(".allonly").forEach(e => e.hidden = !state.showAll);
+  const rows = lastRows = filtered().sort((a,b) => {
+    const x=a[state.sort], y=b[state.sort];
+    if (x==null && y==null) return 0; if (x==null) return 1; if (y==null) return -1;
+    return (typeof x === "string" ? x.localeCompare(y) : x - y) * state.dir;
+  });
+  const best = {};
+  rows.forEach(i => { if (i.per_mg!=null && (!best[i.category] || i.per_mg < best[i.category].per_mg)) best[i.category]=i; });
+  $("summary").innerHTML = Object.values(best).sort((a,b)=>a.per_mg-b.per_mg).map(i =>
+    `<div class="card"><div class="k"><span class="cross"></span>${esc(i.category)}</div>
+     <div class="v">${fmtC(i.per_mg)} <small>per mg THC</small></div>
+     <div class="d"><a href="${esc(i.url)}" target="_blank" rel="noopener" title="${esc(i.name)}">${esc(i.name)}</a></div>
+     <div class="d brand">${[i.store, i.size, fmt$(i.price)].filter(Boolean).map(esc).join(" · ")}</div></div>`).join("");
+  $("body").innerHTML = rows.slice(0, shown).map((i, n) => `<tr class="${i.tier?"t"+i.tier:""}">
+    <td class="st"><button class="star ${favs.has(i.key)?"on":""}" data-n="${n}" title="${favs.has(i.key)?"Remove from":"Add to"} favorites" aria-label="Favorite">★</button></td>
+    <td class="prod"><div class="brand">${esc(i.brand)}</div><a href="${esc(i.url)}" target="_blank" rel="noopener">${esc(i.name)}</a>${i.is_new||i.deal||i.note?`<div class="tags">${i.is_new?`<span class="newb">New</span>`:""}${i.deal?`<span class="deal">${esc(i.deal)}</span>`:""}${i.note?`<span class="note">${esc(i.note)}</span>`:""}</div>`:""}</td>
+    <td class="num pm">${i.per_mg!=null?`<span class="tier"><span class="pill">${fmtC(i.per_mg)}</span><span class="tl">${TIERS[i.tier]}</span></span>`:`<span class="muted">—</span>`}</td>
+    <td class="num dt" data-label="Price">${priceCell(i)}</td>
+    <td class="dt" data-label="Size">${esc(i.size||"—")}</td>
+    <td class="num dt" data-label="THC">${esc(i.thc_label||"—")}</td>
+    <td class="num dt${/mg/i.test(i.thc_label||"")?" na":""}" data-label="THC mg">${i.thc_mg!=null?Math.round(i.thc_mg).toLocaleString():"—"}</td>
+    <td class="dt" data-label="Store">${esc(i.store)}</td>
+    <td class="muted dt${state.cat!=="All"?" na":""}" data-label="Type">${esc(i.category)}</td>
+    <td class="num dt${i.per_g==null?" na":""}" data-label="Per gram">${i.per_g!=null?fmt$(i.per_g):"—"}</td>
+  </tr>`).join("") || `<tr><td colspan="${COLS.length}" class="empty"><b>Doc Bud came up empty.</b>No deals match these filters. Try loosening them, or tick “Show all products”.</td></tr>`;
+  $("more").hidden = rows.length <= shown;
+  $("more").textContent = `Show more (${rows.length - shown} left)`;
+}
+
+$("body").onclick = e => {
+  const b = e.target.closest(".star"); if (!b) return;
+  const i = lastRows[+b.dataset.n];
+  favs.has(i.key) ? favs.delete(i.key) : favs.add(i.key);
+  save(); render();
+};
+$("more").onclick = () => { shown += PAGE; render(); };
+$("sortSel").onchange = e => { const [k, d] = e.target.value.split(":"); state.sort = k; state.dir = +d; save(); render(); };
+["q","maxPrice","minThc"].forEach(k => $(k).oninput = e => { state[k] = e.target.value; shown = PAGE; save(); render(); });
+["sale","showAll","drops","newOnly","favs"].forEach(k => $(k).onchange = e => { state[k] = e.target.checked; shown = PAGE; save(); render(); });
+$("reset").onclick = () => { state = {...DEFAULTS, sort:state.sort, dir:state.dir}; shown = PAGE; save(); render(); };
+$("csv").onclick = () => {
+  const cols = ["name","brand","store","category","size","thc_label","thc_mg","price","regular","per_mg","per_g","deal","url"];
+  const q = v => v == null ? "" : /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g,'""')}"` : String(v);
+  const csv = [cols.join(","), ...lastRows.map(i => cols.map(c => q(c==="thc_mg"&&i[c]!=null?Math.round(i[c]):i[c])).join(","))].join("\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], {type:"text/csv"}));
+  a.download = "thc-prices.csv"; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+renderCompare();
+render();
+}
+</script>
+</body>
+</html>

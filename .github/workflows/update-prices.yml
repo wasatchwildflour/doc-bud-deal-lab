@@ -1,0 +1,77 @@
+name: Update prices
+
+# Scans the dispensaries every morning at 10 AM Utah time and republishes the site.
+# GitHub schedules run in UTC, so there are two triggers (10 AM in summer and in winter);
+# the "check" job lets only one of them run per day.
+on:
+  schedule:
+    - cron: "0 16 * * *"   # 10 AM Mountain Daylight Time (summer)
+    - cron: "0 17 * * *"   # 10 AM Mountain Standard Time (winter)
+  workflow_dispatch:        # "Run workflow" button for an update right now
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: update-prices
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      go: ${{ steps.gate.outputs.go }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: gate
+        name: Run once a day, at or after 10 AM Utah time
+        run: |
+          hour=$(TZ=America/Denver date +%-H)
+          today=$(TZ=America/Denver date +%F)
+          last=$(cat last_update.txt 2>/dev/null || echo none)
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            go=true
+          elif [ "$hour" -ge 10 ] && [ "$last" != "$today" ]; then
+            go=true
+          else
+            go=false
+          fi
+          echo "Utah hour $hour, last update $last, today $today -> go=$go"
+          echo "go=$go" >> "$GITHUB_OUTPUT"
+
+  update:
+    needs: check
+    if: needs.check.outputs.go == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Scan dispensaries
+        run: python thc_prices.py
+
+      - name: Save price history
+        run: |
+          TZ=America/Denver date +%F > last_update.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add price_history.json last_update.txt
+          git commit -m "Daily price update $(TZ=America/Denver date +%F)" || echo "Nothing changed"
+          git push
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - id: deploy
+        uses: actions/deploy-pages@v4

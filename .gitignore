@@ -1,0 +1,5 @@
+# Built by thc_prices.py on each run
+thc-prices.html
+site/
+share/
+__pycache__/
