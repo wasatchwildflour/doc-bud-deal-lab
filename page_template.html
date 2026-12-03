@@ -362,8 +362,17 @@ td.st{width:34px;padding-right:0}
 // The local page has the price list embedded; the shared web version loads it from data.json.
 const EMBEDDED = /*__DATA__*/null;
 if (EMBEDDED) boot(EMBEDDED);
-else fetch("data.json").then(r => { if (!r.ok) throw r.status; return r.json(); }).then(boot)
-  .catch(() => { document.getElementById("sub").textContent = "The price list didn't load. Refresh the page to try again."; });
+else {
+  // Always ask the server for today's list, never a cached copy.
+  fetch("data.json?t=" + Date.now(), {cache: "no-store"}).then(r => { if (!r.ok) throw r.status; return r.json(); }).then(boot)
+    .catch(() => { document.getElementById("sub").textContent = "The price list didn't load. Refresh the page to try again."; });
+  // A home-screen app on iPhone resumes without reloading, so reload it when it
+  // comes back after a while; the page then shows the latest scan.
+  const openedAt = Date.now();
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && Date.now() - openedAt > 15 * 60 * 1000) location.reload();
+  });
+}
 
 function boot(DATA){
 const items = DATA.items;
@@ -377,8 +386,7 @@ const PAGE = 300;
 const STORES = ["All stores", ...new Set(items.map(i => i.store))];
 const CATS = ["All","Flower","Vapes","Concentrates","Edibles","Tinctures","Beverages","Topicals"];
 const nNew = items.filter(i => i.is_new).length, nDrop = items.filter(i => i.prev_price != null && i.price < i.prev_price).length;
-$("sub").textContent = `Fresh prices from ${STORES.length-1} Utah dispensaries, scanned ${DATA.scanned}. Every product is ranked by price per mg of THC, so lower means more THC for your money.` +
-  (DATA.first_run ? " Price tracking started with this scan." : "");
+$("sub").textContent = `Fresh prices from ${STORES.length-1} Utah dispensaries, last updated ${DATA.scanned}. Prices update every morning around 10 AM. Every product is ranked by price per mg of THC, so lower means more THC for your money.`;
 
 const DEFAULTS = {store:"All stores", cat:"All", q:"", sale:false, showAll:false, drops:false, newOnly:false, favs:false, maxPrice:"", minThc:"", sort:"per_mg", dir:1};
 let state = {...DEFAULTS};

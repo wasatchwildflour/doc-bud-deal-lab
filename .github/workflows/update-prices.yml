@@ -1,12 +1,12 @@
 name: Update prices
 
 # Scans the dispensaries every morning at 10 AM Utah time and republishes the site.
-# GitHub schedules run in UTC, so there are two triggers (10 AM in summer and in winter);
-# the "check" job lets only one of them run per day.
+# GitHub schedules run in UTC and often start late (or skip a slot when busy), so there
+# are several triggers between 9 AM and 12 PM Utah time, off the busy top of the hour.
+# The "check" job lets only the first one at or after 10 AM do the update each day.
 on:
   schedule:
-    - cron: "0 16 * * *"   # 10 AM Mountain Daylight Time (summer)
-    - cron: "0 17 * * *"   # 10 AM Mountain Standard Time (winter)
+    - cron: "7,27,47 16,17,18 * * *"
   workflow_dispatch:        # "Run workflow" button for an update right now
 
 permissions:
@@ -60,7 +60,9 @@ jobs:
 
       - name: Save price history
         run: |
-          TZ=America/Denver date +%F > last_update.txt
+          # Only the scheduled morning run counts as "today's update", so a manual
+          # run earlier in the day doesn't stop the 10 AM one.
+          if [ "${{ github.event_name }}" = "schedule" ]; then TZ=America/Denver date +%F > last_update.txt; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add price_history.json last_update.txt
