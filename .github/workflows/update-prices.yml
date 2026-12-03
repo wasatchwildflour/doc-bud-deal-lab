@@ -67,7 +67,8 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add price_history.json last_update.txt
           git commit -m "Daily price update $(TZ=America/Denver date +%F)" || echo "Nothing changed"
-          git push
+          git pull --rebase -X theirs origin main || git rebase --abort
+          git push || echo "Could not save the price history this time; the site still updates."
 
       - uses: actions/configure-pages@v5
 
@@ -75,5 +76,20 @@ jobs:
         with:
           path: site
 
-      - id: deploy
+      # GitHub sometimes can't find the just-uploaded site on the first try,
+      # so wait a moment and try the publish once more if needed.
+      - id: deploy_first
         uses: actions/deploy-pages@v4
+        continue-on-error: true
+
+      - name: Wait before retrying the publish
+        if: steps.deploy_first.outcome == 'failure'
+        run: sleep 45
+
+      - id: deploy_retry
+        if: steps.deploy_first.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+
+      - id: deploy
+        name: Done
+        run: echo "page_url=${{ steps.deploy_first.outputs.page_url || steps.deploy_retry.outputs.page_url }}" >> "$GITHUB_OUTPUT"
