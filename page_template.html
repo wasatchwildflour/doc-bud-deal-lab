@@ -71,10 +71,11 @@ h2::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--
 a{color:inherit}
 
 /* ---------- hero ---------- */
-.hero{position:relative;background:var(--hero);border:2px solid var(--hero-line);border-radius:28px;padding:30px 34px;display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center;overflow:hidden;box-shadow:var(--shadow)}
-.hero::before,.hero::after{content:"";position:absolute;border-radius:50%;pointer-events:none}
-.hero::before{right:-70px;top:-90px;width:300px;height:300px;background:radial-gradient(circle,var(--hero-glow) 0%,transparent 70%)}
-.hero::after{left:-60px;bottom:-110px;width:260px;height:260px;background:radial-gradient(circle,rgba(169,155,255,.25) 0%,rgba(169,155,255,0) 70%)}
+/* The two soft glows are background layers, so nothing hangs past the hero's edge
+   (an overhang would let the hero scroll sideways when the theme switch is focused). */
+.hero{position:relative;border:2px solid var(--hero-line);border-radius:28px;padding:30px 34px;display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center;overflow:hidden;box-shadow:var(--shadow);
+  background:radial-gradient(circle 212px at calc(100% - 80px) 60px,var(--hero-glow),transparent 70%),
+    radial-gradient(circle 184px at 70px calc(100% - 20px),rgba(169,155,255,.25),transparent 70%),var(--hero)}
 .hero > *{position:relative;z-index:1}
 /* sun/moon switch in the hero's top corner */
 .hero .theme{position:absolute;top:16px;right:16px;z-index:2;width:60px;height:32px;padding:0;border:2px solid var(--tog-line);border-radius:999px;background:var(--tog-bg);cursor:pointer;box-shadow:0 2px 8px rgba(31,179,122,.14);transition:background-color .3s,border-color .3s}
