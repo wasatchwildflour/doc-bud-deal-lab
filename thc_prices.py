@@ -6,21 +6,44 @@ Scans every product on:
   - The Flower Shop      https://theflowershopusa.com/menu  (Logan + Ogden, UT)
 
 works out how many mg of THC each package contains, and writes
-thc-prices.html (a sortable, filterable page).
+thc-prices.html (a sortable, filterable page) plus the website in site/.
 
   - Flower / pre-rolls / vapes / concentrates: THC mg = grams x 1000 x THC%
   - Edibles / tinctures / beverages / topicals: total THC mg from the label
 
+If a store's menu can't be read, the page keeps that store's listings from the
+last published scan (for up to a week) and says how old they are.
+
 Run:  py thc_prices.py        (standard library only, no installs)
 """
 import html
+import http.client
 import json
+import os
 import re
+import shutil
 import sys
 import time
+import urllib.error
 import urllib.request
-from datetime import datetime
-import shutil
+from datetime import date, datetime, timedelta
+from pathlib import Path
+
+HERE = Path(__file__).parent
+OUT = HERE / "thc-prices.html"
+SITE = HERE / "site"
+ASSETS = HERE / "site_assets"
+HISTORY = HERE / "price_history.json"
+# The published price list. A store whose menu can't be read keeps its listings from here.
+LIVE_DATA = "https://wasatchwildflour.github.io/doc-bud-deal-lab/data.json"
+UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
+
+# The Flower Shop stores to include (menu slug -> label). Arizona stores also
+# exist (phoenix, mesa, ahwatukee) if you ever want them.
+FLOWER_SHOP_STORES = {"logan": "Flower Shop – Logan", "ogden": "Flower Shop – Ogden"}
+
+MAX_STALE_DAYS = 7         # how long a store's old listings may stand in for a failed scan
+FORGET_AFTER_DAYS = 120    # price history of listings gone from every menu this long is dropped
 
 
 def now_utah():
@@ -30,21 +53,23 @@ def now_utah():
         return datetime.now(ZoneInfo("America/Denver"))
     except Exception:          # Windows without tzdata: the PC clock is Utah time anyway
         return datetime.now()
-from pathlib import Path
-
-HERE = Path(__file__).parent
-OUT = HERE / "thc-prices.html"
-UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
-
-# The Flower Shop stores to include (menu slug -> label). Arizona stores also
-# exist (phoenix, mesa, ahwatukee) if you ever want them.
-FLOWER_SHOP_STORES = {"logan": "Flower Shop – Logan", "ogden": "Flower Shop – Ogden"}
 
 
-def fetch(url, accept="*/*"):
-    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": accept})
-    with urllib.request.urlopen(req, timeout=60) as r:
-        return r.read().decode("utf-8", "replace")
+def fetch(url, accept="*/*", tries=3):
+    """Download a page as text. A timeout, dropped connection or server hiccup
+    gets two more tries after a short wait."""
+    for attempt in range(1, tries + 1):
+        req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": accept})
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                return r.read().decode("utf-8", "replace")
+        except urllib.error.HTTPError as e:
+            if e.code not in (408, 425, 429, 500, 502, 503, 504) or attempt == tries:
+                raise
+        except (OSError, http.client.HTTPException):
+            if attempt == tries:
+                raise
+        time.sleep(5 * attempt)
 
 
 def text(s):
@@ -63,6 +88,12 @@ def num(s):
         return None
 
 
+def first_number(s):
+    """The first number in a label such as "22.5%", "1,000 mg" or "20-25%"."""
+    m = re.search(r"\d+(?:\.\d+)?", (s or "").replace(",", ""))
+    return float(m.group()) if m else None
+
+
 def grams_from(*labels):
     for lbl in labels:
         if not lbl:
@@ -76,8 +107,17 @@ def grams_from(*labels):
     return None
 
 
+def size_from_name(name):
+    """A pack size or volume written in a product name, e.g. "[20pk]" or "[30 mL]"."""
+    m = re.search(r"\b(\d+(?:\.\d+)?)\s*(pk|pack|ct|count|ml|oz)\b", name or "", re.I)
+    if not m:
+        return ""
+    unit = m.group(2).lower()
+    return m.group(1) + ("pk" if unit in ("pk", "pack", "ct", "count") else unit)
+
+
 def finish(item):
-    """Fill thc_mg / per_mg / per_g from thc_pct + grams, or an explicit thc_mg."""
+    """Fill thc_mg / per_mg / per_g / size from thc_pct + grams, or an explicit thc_mg."""
     item.setdefault("thc_mg", None)
     item.setdefault("note", "")
     if item["thc_mg"] is None and item.get("thc_pct") is not None:
@@ -87,9 +127,12 @@ def finish(item):
             item["note"] = "Size not found"
     if item["thc_mg"] is None and not item["note"]:
         item["note"] = "No THC listed"
-    item["per_mg"] = item["price"] / item["thc_mg"] if item["thc_mg"] and item["price"] else None
-    item["per_g"] = (item["price"] / item["grams"]
-                     if item.get("grams") and item["price"] and item.get("thc_pct") is not None else None)
+    price, mg, grams = item["price"], item["thc_mg"], item.get("grams")
+    item["per_mg"] = round(price / mg, 6) if mg and price else None
+    item["per_g"] = round(price / grams, 2) if grams and price and item.get("thc_pct") is not None else None
+    if mg is not None:
+        item["thc_mg"] = round(mg, 2)
+    item["size"] = f"{grams:g} g" if grams else (item.get("variant") or size_from_name(item.get("name")))
     return item
 
 
@@ -99,68 +142,89 @@ WC_CATS = {"Vape Cartridges": "Vapes"}
 ITEM_RE = re.compile(r'<li class="productListItem"[^>]*>(.*?)</li>', re.S)
 
 
+def wc_item(block):
+    """One listing from a WholesomeCo menu page (None if it has no name)."""
+    payload = {}
+    m = re.search(r'data-analytics-rudderstack-payload-value="([^"]*)"', block)
+    if m:
+        try:
+            payload = json.loads(html.unescape(m.group(1)))
+        except ValueError:
+            pass
+    if not isinstance(payload, dict):
+        payload = {}
+    name = text((re.search(r"<h2>(.*?)</h2>", block, re.S) or [None, ""])[1])
+    if not name:
+        return None
+    href = (re.search(r'class="productListItem-link" href="([^"]+)"', block) or [None, ""])[1]
+    price_html = (re.search(r'class="productListItem-price">(.*?)</div>', block, re.S) or [None, ""])[1]
+    price = money((re.search(r"<span>(.*?)</span>", price_html, re.S) or [None, ""])[1])
+    regular = money((re.search(r"<s>(.*?)</s>", price_html, re.S) or [None, ""])[1])
+    cann = {text(l): text(a) for l, a in re.findall(
+        r'cannabinoidBadge-label">(.*?)</span><span class="cannabinoidBadge-amount">(.*?)</span>', block)}
+    cat = (payload.get("category") or "").split(" › ")[0] or "Other"
+    variant = payload.get("variant") or ""
+    item = {
+        "store": "WholesomeCo",
+        "name": name,
+        "brand": text((re.search(r'<div class="brand">(.*?)</div>', block, re.S) or [None, ""])[1]),
+        "url": WC + href if href.startswith("/") else href,
+        "category": WC_CATS.get(cat, cat),
+        "variant": variant,
+        "price": price if price is not None else num(payload.get("price")),
+        "regular": regular,
+        "deal": text((re.search(r'class="specialsBadge[^"]*">(.*?)</div>', block, re.S) or [None, ""])[1]),
+        "thc_label": cann.get("THC", ""),
+        "thc_pct": None, "grams": None, "thc_mg": None,
+    }
+    thc = cann.get("THC")
+    n = first_number(thc)       # a range like "20-25%" counts as its low end
+    if n is not None:
+        if "%" in thc:
+            item["thc_pct"] = n
+            item["grams"] = grams_from(variant, name)
+        else:
+            item["thc_mg"] = n
+    elif first_number(cann.get("CBD")):
+        item["note"] = "CBD only"
+    return finish(item)
+
+
 def wc_parse(page):
     items = []
     for block in ITEM_RE.findall(page):
-        payload = {}
-        m = re.search(r'data-analytics-rudderstack-payload-value="([^"]*)"', block)
-        if m:
-            try:
-                payload = json.loads(html.unescape(m.group(1)))
-            except ValueError:
-                pass
-        name = text((re.search(r"<h2>(.*?)</h2>", block, re.S) or [None, ""])[1])
-        if not name:
+        try:
+            item = wc_item(block)
+        except Exception as e:       # one odd listing shouldn't sink the whole store
+            print(f"  skipped a listing ({type(e).__name__}: {e})")
             continue
-        href = (re.search(r'class="productListItem-link" href="([^"]+)"', block) or [None, ""])[1]
-        price_html = (re.search(r'class="productListItem-price">(.*?)</div>', block, re.S) or [None, ""])[1]
-        price = money((re.search(r"<span>(.*?)</span>", price_html, re.S) or [None, ""])[1])
-        regular = money((re.search(r"<s>(.*?)</s>", price_html, re.S) or [None, ""])[1])
-        cann = {text(l): text(a) for l, a in re.findall(
-            r'cannabinoidBadge-label">(.*?)</span><span class="cannabinoidBadge-amount">(.*?)</span>', block)}
-        cat = (payload.get("category") or "").split(" › ")[0] or "Other"
-        variant = payload.get("variant") or ""
-        item = {
-            "store": "WholesomeCo",
-            "name": name,
-            "brand": text((re.search(r'<div class="brand">(.*?)</div>', block, re.S) or [None, ""])[1]),
-            "url": WC + href if href.startswith("/") else href,
-            "category": WC_CATS.get(cat, cat),
-            "variant": variant,
-            "price": price if price is not None else payload.get("price"),
-            "regular": regular,
-            "deal": text((re.search(r'class="specialsBadge[^"]*">(.*?)</div>', block, re.S) or [None, ""])[1]),
-            "thc_label": cann.get("THC", ""),
-            "thc_pct": None, "grams": None, "thc_mg": None,
-        }
-        thc = cann.get("THC")
-        if thc:
-            n = float(re.sub(r"[^\d.]", "", thc) or 0)
-            if "%" in thc:
-                item["thc_pct"] = n
-                item["grams"] = grams_from(variant, name)
-            else:
-                item["thc_mg"] = n
-        items.append(finish(item))
+        if item:
+            items.append(item)
     return items
 
 
 def scan_wholesome():
-    print("WholesomeCo:")
-    seen, items, path, page_no = set(), [], "/shop?per=100", 0
+    """Every listing on WholesomeCo's menu, 100 per page. Returns (items, problems)."""
+    seen, items, problems = set(), [], []
+    path, page_no = "/shop?per=100", 0
     while path and page_no < 60:
         page_no += 1
-        page = fetch(WC + path, "text/vnd.turbo-stream.html, text/html")
-        new = [i for i in wc_parse(page) if i["url"] not in seen]
-        seen.update(i["url"] for i in new)
-        items += new
-        m = re.search(r'class="loadMore-link"[^>]*href="([^"]+)"', page) or \
-            re.search(r'href="([^"]+)"[^>]*class="loadMore-link"', page)
+        try:
+            page = fetch(WC + path, "text/vnd.turbo-stream.html, text/html")
+        except Exception as e:
+            problems.append(f"page {page_no} didn't load ({e})")
+            break
+        for i in wc_parse(page):
+            key = (i["url"], i["variant"])
+            if key not in seen:
+                seen.add(key)
+                items.append(i)
+        m = (re.search(r'class="loadMore-link"[^>]*href="([^"]+)"', page) or
+             re.search(r'href="([^"]+)"[^>]*class="loadMore-link"', page))
         path = re.sub(r"per=\d+", "per=100", html.unescape(m.group(1))) if m else None
         if path:
             time.sleep(0.5)
-    print(f"  {len(items)} products")
-    return items
+    return items, problems
 
 
 # ------------------------------------------------------------ The Flower Shop
@@ -281,8 +345,16 @@ def fs_items(slug, store, tab, a):
     rows = []
     for slot in slots:
         regular = num(a.get(f"price_{slot}"))
-        special = a.get(f"special_price_{slot}") or {}
-        price = num(special.get("discount_price")) if special.get("discount_price") else regular
+        special = a.get(f"special_price_{slot}")
+        special = special if isinstance(special, dict) else {}
+        sale = num(special.get("discount_price"))
+        price = sale if sale and (regular is None or sale < regular) else regular
+        deal = ""
+        if special:
+            deal = (special.get("special_custom_badge") or "").strip()
+            if not deal and regular and price and price < regular:
+                off = num(special.get("discount_percent")) or round((1 - price / regular) * 100)
+                deal = f"{off:g}% off"
         grams = WEIGHTS[slot]
         if len(slots) == 1 and name_g:  # e.g. "[5g]" sold in the 3.5 g price slot
             grams = name_g
@@ -295,8 +367,7 @@ def fs_items(slug, store, tab, a):
             "variant": WEIGHT_LABEL.get(slot, "") if not (len(slots) == 1 and name_g) else f"{name_g:g} g",
             "price": price,
             "regular": regular if price is not None and regular and regular > price else None,
-            "deal": (special.get("special_custom_badge") or "").strip() or (
-                f"{float(special.get('discount_percent') or 0):g}% off" if special else ""),
+            "deal": deal,
             "thc_pct": None, "grams": None, "thc_mg": None,
         }
         if label_mg is not None and (pct is None or tab in ("edible", "tincture", "topical") or
@@ -321,29 +392,108 @@ def fs_items(slug, store, tab, a):
     return rows
 
 
-def scan_flower_shop():
-    items = []
-    for slug, store in FLOWER_SHOP_STORES.items():
-        print(f"{store}:")
-        n0 = len(items)
-        for tab in FS_TABS:
+def scan_flower_shop(slug, store):
+    """Every listing on one Flower Shop store's menu. Returns (items, problems)."""
+    items, problems = [], []
+    for tab in FS_TABS:
+        try:
+            prods = fs_products(slug, tab)
+        except urllib.error.HTTPError as e:
+            if e.code != 404:            # 404: the store has no such category right now
+                problems.append(f"{tab} menu didn't load ({e})")
+            continue
+        except Exception as e:
+            problems.append(f"{tab} menu didn't load ({e})")
+            continue
+        for a in prods:
             try:
-                prods = fs_products(slug, tab)
-            except Exception as e:
-                print(f"  {tab}: skipped ({e})")
-                continue
-            for a in prods:
                 items += fs_items(slug, store, tab, a)
-            time.sleep(0.5)
-        print(f"  {len(items) - n0} products/sizes")
-    return items
+            except Exception as e:       # one odd product shouldn't sink the whole store
+                print(f"  skipped {a.get('name')!r} ({type(e).__name__}: {e})")
+        time.sleep(0.5)
+    return items, problems
+
+
+# ---------------------------------------------------------------- all stores
+def store_scans():
+    """(store name, scan) for every store. Each scan returns (items, problems)."""
+    yield "WholesomeCo", scan_wholesome
+    for slug, store in FLOWER_SHOP_STORES.items():
+        yield store, lambda slug=slug, store=store: scan_flower_shop(slug, store)
+
+
+def previous_scan():
+    """The last published price list, or the local copy if the site can't be reached."""
+    try:
+        return json.loads(fetch(f"{LIVE_DATA}?t={int(time.time())}", "application/json"))
+    except Exception as e:
+        print(f"  (couldn't load the published price list: {e})")
+    try:
+        return json.loads((SITE / "data.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+def label_date(label):
+    """The date in a scan label such as "Dec 04, 2026 10:04 AM"."""
+    try:
+        return datetime.strptime(label, "%b %d, %Y %I:%M %p").date()
+    except (TypeError, ValueError):
+        return None
+
+
+def scan_all(prev, now):
+    """Scan every store. A store whose menu can't be read, or that suddenly lists
+    less than half as much as last time, keeps its listings from the last published
+    scan for up to MAX_STALE_DAYS. Returns (fresh items, kept items, stores, complete)."""
+    today, label = now.date(), now.strftime("%b %d, %Y %I:%M %p")
+    prev = prev if isinstance(prev, dict) else {}
+    prev_items = [i for i in prev.get("items") or [] if isinstance(i, dict)]
+    prev_stores = prev.get("stores") if isinstance(prev.get("stores"), dict) else {}
+    fresh, kept, stores, complete = [], [], {}, True
+    for store, scan in store_scans():
+        print(f"{store}:")
+        try:
+            items, problems = scan()
+            problems = list(problems)
+        except Exception as e:
+            items, problems = [], [f"{type(e).__name__}: {e}"]
+        old = [i for i in prev_items if i.get("store") == store]
+        info = prev_stores.get(store) or {}
+        if not info and old:             # price lists from before stores were tracked
+            d = label_date(prev.get("scanned"))
+            info = {"scanned": prev.get("scanned"), "date": d.isoformat() if d else None, "count": len(old)}
+        try:
+            age = (today - date.fromisoformat(info["date"])).days
+        except (KeyError, TypeError, ValueError):
+            age = None
+        if not items and not problems:
+            problems.append("no products found")
+        elif not problems and info.get("count") and len(items) < info["count"] / 2 and age is not None and age < 2:
+            problems.append(f"only {len(items)} listings, down from {info['count']}")
+        if not problems:
+            fresh += items
+            stores[store] = {"scanned": label, "date": today.isoformat(), "count": len(items)}
+            print(f"  {len(items)} listings")
+            continue
+        complete = False
+        print("  ! " + "; ".join(problems))
+        if old and age is not None and age <= MAX_STALE_DAYS:
+            kept += old
+            stores[store] = {**info, "stale": True}
+            print(f"  showing its {len(old)} listings from {info.get('scanned')} instead")
+        elif items:                      # nothing older to fall back on, so use what did load
+            fresh += items
+            stores[store] = {"scanned": label, "date": today.isoformat(), "count": len(items)}
+            print(f"  using the {len(items)} listings that did load")
+        else:
+            stores[store] = {**info, "stale": True, "missing": True}
+            print("  left out of the page")
+    return fresh, kept, stores, complete
 
 
 # ------------------------------------------------------------------- history
-HISTORY = HERE / "price_history.json"
-
-
-def track_history(items):
+def track_history(items, today):
     """Remember every listing's price between scans (price_history.json) so the
     page can show price drops, new arrivals and the lowest price seen.
     Returns True when there was no earlier scan to compare against."""
@@ -351,55 +501,76 @@ def track_history(items):
         hist = json.loads(HISTORY.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         hist = {}
-    today = now_utah().strftime("%Y-%m-%d")
+    day = today.isoformat()
     # "Earlier scan" means one from a previous day, so re-running the scan
     # several times in one day keeps showing changes since yesterday.
-    first_run = not any(h["first"] < today for h in hist.values())
+    first_run = not any(h["first"] < day for h in hist.values())
+    for h in hist.values():              # entries saved before "seen" was tracked
+        h.setdefault("seen", max([h["first"]] + [d for d, _ in h["points"]]))
     for i in items:
         if i["price"] is None:
             continue
         key = f'{i["store"]}|{i["url"]}|{i["variant"]}|{i["grams"]}'
-        h = hist.setdefault(key, {"first": today, "low": i["price"], "points": []})
-        before = [p for d, p in h["points"] if d < today]
+        h = hist.setdefault(key, {"first": day, "low": i["price"], "points": []})
+        before = [p for d, p in h["points"] if d < day]
         i["prev_price"] = before[-1] if before and before[-1] != i["price"] else None
-        i["is_new"] = h["first"] == today and not first_run
+        i["is_new"] = h["first"] == day and not first_run
         h["low"] = min(h["low"], i["price"])
-        pts = [p for p in h["points"] if p[0] < today] + [[today, i["price"]]]
+        pts = [p for p in h["points"] if p[0] < day] + [[day, i["price"]]]
         if len(pts) > 1 and pts[-2][1] == i["price"]:
             pts.pop()          # only record days when the price changed
         h["points"] = pts[-60:]
-        i["first_seen"] = h["first"]
+        h["seen"] = day
         i["low_price"] = h["low"]
-        i["history"] = h["points"]
-    HISTORY.write_text(json.dumps(hist), encoding="utf-8")
+        i["changes"] = len(h["points"]) - 1
+    # Forget listings that haven't been on any menu for months, so the file doesn't grow forever.
+    cutoff = (today - timedelta(days=FORGET_AFTER_DAYS)).isoformat()
+    hist = {k: h for k, h in hist.items() if h["seen"] >= cutoff}
+    HISTORY.write_text(json.dumps(hist, separators=(",", ":")), encoding="utf-8")
     return first_run
+
+
+def compact(item):
+    """Leave out empty fields so data.json stays small (the page treats missing as empty)."""
+    return {k: v for k, v in item.items() if v is not None and v != "" and v is not False}
 
 
 # ---------------------------------------------------------------------- main
 def main():
+    now = now_utah()
+    print("Loading the last published price list ...")
+    prev = previous_scan()
     print("Scanning ...")
-    items = []
-    for scan in (scan_wholesome, scan_flower_shop):
-        try:
-            items += scan()
-        except Exception as e:
-            print(f"  ! {scan.__name__} failed: {e}")
-    priced = [i for i in items if i["per_mg"]]
-    print(f"Done: {len(items)} listings, {len(priced)} with a price per mg of THC.")
-    if not priced:
-        # Every store failed: keep yesterday's page instead of publishing an empty one.
+    fresh, kept, stores, complete = scan_all(prev, now)
+    if not any(i["per_mg"] for i in fresh):
+        # Nothing could be read at all: leave the current page as it is.
         raise SystemExit("No prices found, so nothing was updated.")
-    first_run = track_history(items)
+    first_run = track_history(fresh, now.date())
+    items = [compact(i) for i in fresh] + kept
+    print(f"Done: {len(items)} listings, {sum(1 for i in items if i.get('per_mg'))} with a price per mg of THC.")
+    scanned = now.strftime("%b %d, %Y %I:%M %p")
+    data = json.dumps({"scanned": scanned, "first_run": first_run, "stores": stores, "items": items},
+                      ensure_ascii=False, separators=(",", ":"))
     template = (HERE / "page_template.html").read_text(encoding="utf-8")
-    data = json.dumps({"scanned": now_utah().strftime("%b %d, %Y %I:%M %p"),
-                       "first_run": first_run, "items": items})
-    OUT.write_text(template.replace("/*__DATA__*/null", data.replace("</", "<\\/")), encoding="utf-8")
+    # Escape "<" so nothing in a product name can end the page's <script> early.
+    embedded = data.replace("<", "\\u003c").replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
+    OUT.write_text(template.replace("/*__DATA__*/null", embedded), encoding="utf-8")
     print(f"Wrote {OUT}")
-    write_site(template, data)
+    write_site(template, data, scanned)
+    report(complete)
 
 
-SITE = HERE / "site"
-ASSETS = HERE / "site_assets"
+def report(complete):
+    """Tell the GitHub workflow whether every store was read, so that after a
+    partial scan the next scheduled run tries again."""
+    if not complete:
+        print("Not every store could be read (see above). On GitHub, the next scheduled run tries again.")
+    out = os.environ.get("GITHUB_OUTPUT")
+    if out:
+        with open(out, "a", encoding="utf-8") as f:
+            f.write(f"complete={'true' if complete else 'false'}\n")
+
+
 MANIFEST = {
     "name": "Doc Bud's Deal Lab", "short_name": "Deal Lab",
     "description": "Utah dispensary deals ranked by price per mg of THC.",
@@ -410,12 +581,14 @@ MANIFEST = {
 }
 
 
-def write_site(template, data):
-    """Build the website (site/) that GitHub Pages serves. Same page, but the
+def write_site(template, data, scanned):
+    """Build the website (site/) that GitHub Pages serves: the same page, but the
     price list is loaded from data.json, plus the home-screen icons."""
     SITE.mkdir(exist_ok=True)
     (SITE / "index.html").write_text(template, encoding="utf-8")
     (SITE / "data.json").write_text(data, encoding="utf-8")
+    # A tiny file the page checks to see whether a newer scan is out.
+    (SITE / "version.json").write_text(json.dumps({"scanned": scanned}), encoding="utf-8")
     (SITE / "manifest.webmanifest").write_text(json.dumps(MANIFEST, indent=2), encoding="utf-8")
     for f in ASSETS.glob("*.png"):
         shutil.copy(f, SITE / f.name)

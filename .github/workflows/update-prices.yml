@@ -4,6 +4,7 @@ name: Update prices
 # GitHub schedules run in UTC and often start late (or skip a slot when busy), so there
 # are several triggers between 9 AM and 12 PM Utah time, off the busy top of the hour.
 # The "check" job lets only the first one at or after 10 AM do the update each day.
+# If that scan couldn't read every store, the next slot tries again.
 on:
   schedule:
     - cron: "7,27,47 16,17,18 * * *"
@@ -13,6 +14,7 @@ permissions:
   contents: write
   pages: write
   id-token: write
+  actions: read
 
 concurrency:
   group: update-prices
@@ -21,10 +23,11 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     outputs:
       go: ${{ steps.gate.outputs.go }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - id: gate
         name: Run once a day, at or after 10 AM Utah time
         run: |
@@ -45,41 +48,46 @@ jobs:
     needs: check
     if: needs.check.outputs.go == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
-      - name: Scan dispensaries
+      - id: scan
+        name: Scan dispensaries
         run: python thc_prices.py
 
       - name: Save price history
         run: |
-          # Only the scheduled morning run counts as "today's update", so a manual
-          # run earlier in the day doesn't stop the 10 AM one.
-          if [ "${{ github.event_name }}" = "schedule" ]; then TZ=America/Denver date +%F > last_update.txt; fi
+          # Only a scheduled scan that read every store counts as "today's update":
+          # a manual run earlier in the day doesn't stop the 10 AM one, and a scan
+          # that missed a store gets another try at the next slot.
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "${{ steps.scan.outputs.complete }}" = "true" ]; then
+            TZ=America/Denver date +%F > last_update.txt
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add price_history.json last_update.txt
           git commit -m "Daily price update $(TZ=America/Denver date +%F)" || echo "Nothing changed"
-          git pull --rebase -X theirs origin main || git rebase --abort
+          git pull --rebase -X theirs origin main || { git rebase --abort || true; }
           git push || echo "Could not save the price history this time; the site still updates."
 
-      - uses: actions/configure-pages@v5
+      - uses: actions/configure-pages@v6
 
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: site
 
       # GitHub sometimes can't find the just-uploaded site on the first try,
       # so wait a moment and try the publish once more if needed.
       - id: deploy_first
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
         continue-on-error: true
 
       - name: Wait before retrying the publish
@@ -88,7 +96,7 @@ jobs:
 
       - id: deploy_retry
         if: steps.deploy_first.outcome == 'failure'
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
 
       - id: deploy
         name: Done

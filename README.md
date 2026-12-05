@@ -11,6 +11,7 @@ Utah dispensary deals ranked by price per mg of THC. It covers WholesomeCo and T
   - **Edibles, tinctures and similar products:** the total mg on the label.
 - It then builds the website in `site/` and keeps a price history in `price_history.json`. The history is what lets the page show price drops and new items.
 - `.github/workflows/update-prices.yml` runs the scan on GitHub every morning at 10 AM Utah time and publishes the page with GitHub Pages.
+- If a store's menu can't be read, the page keeps that store's last prices for up to a week, with a note saying how old they are. The next scheduled run that morning tries again.
 
 ## Updating by hand
 
