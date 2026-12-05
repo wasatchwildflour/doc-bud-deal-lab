@@ -1,4 +1,4 @@
-# Doc Bud's Deal Lab
+# Reptard's Deal Lab
 
 Utah dispensary deals ranked by price per mg of THC. It covers WholesomeCo and The Flower Shop's Logan and Ogden stores.
 

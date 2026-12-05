@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Doc Bud's Deal Lab</title>
+<title>Reptard's Deal Lab</title>
 <meta name="description" content="Utah dispensary deals ranked by price per mg of THC.">
 <meta name="theme-color" content="#fbfdf9">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -17,23 +17,52 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <meta name="color-scheme" content="light">
+<script>
+// Light unless dark was picked with the sun/moon switch (saved in this browser).
+function setTheme(dark) {
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  document.querySelector('meta[name="theme-color"]').content = dark ? "#141a2e" : "#fbfdf9";
+  document.querySelector('meta[name="color-scheme"]').content = dark ? "dark" : "light";
+}
+let savedTheme = null;
+try { savedTheme = localStorage.getItem("thcTheme"); } catch (e) {}
+setTheme(savedTheme === "dark");
+</script>
 <style>
-/* Always a bright, light theme (even when the computer is in dark mode). */
+/* Bright and light by default, even when the phone is in dark mode. */
 :root{
   color-scheme: light;
-  --bg:#fbfdf9; --surface:#ffffff; --surface-2:#f6fbf7; --text:#2c4a40; --muted:#6f8a80; --line:#e3efe8;
+  --bg:#fbfdf9; --surface:#ffffff; --surface-2:#f6fbf7; --text:#2c4a40; --heading:#24463b; --muted:#6f8a80; --line:#e3efe8;
   --accent:#1fb37a; --accent-ink:#ffffff; --accent-soft:#e2f8ee; --good:#16a06c; --bad:#e2586b; --warn:#d98a12; --strike:#a7b8b1;
-  --pink:#ff8fb3; --pink-soft:#ffe8f0; --sun:#ffd257; --sun-soft:#fff6d9; --lav:#a99bff; --lav-soft:#f0edff; --sky:#7cc8ff;
-  --star:#ffbf1f; --new:#7b6cf6; --new-soft:#efecff;
+  --pink:#ff8fb3; --pink-soft:#ffe8f0; --sun:#ffd257; --sun-soft:#fff6d9; --lav:#a99bff; --lav-soft:#f0edff; --sky:#7cc8ff; --sky-soft:#e6f4ff;
+  --star:#ffbf1f; --star-off:#e3efe8; --new:#7b6cf6; --new-soft:#efecff; --deal-fg:#d0507f; --mark:#fff6d9;
+  --notice-line:#ffe3a3; --notice-fg:#8a5a00;
   --t1-bg:#1fb37a; --t1-fg:#ffffff; --t1-row:#f0fcf6; --t2-bg:#dcf7ea; --t2-fg:#138657;
   --t3-bg:#f1f5f3; --t3-fg:#5e756d; --t4-bg:#fff0e0; --t4-fg:#c2700a; --zebra:#fcfefc;
   --hero:linear-gradient(135deg,#dbfaec 0%,#fff9ea 50%,#ffeef5 78%,#eeeaff 100%);
+  --hero-line:#ffffff; --hero-glow:#ffffff; --glow-1:#e4fbef; --glow-2:#fff1f6;
+  --tog-bg:#fff1c2; --tog-line:#ffffff; --knob:#ffffff; --knob-ink:#ffb31a;
   --shadow:0 2px 4px rgba(44,74,64,.04),0 10px 28px rgba(44,74,64,.07);
   --display:"Fredoka","Nunito",system-ui,sans-serif;
 }
+/* Dark: a cozy night-sky blue with the same candy colors. */
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#141a2e; --surface:#1d2540; --surface-2:#252e4d; --text:#e6eeff; --heading:#f4f7ff; --muted:#9ba8c9; --line:#2f3a5e;
+  --accent:#45dfa0; --accent-ink:#0b2a1e; --accent-soft:#1c3a3d; --good:#52e3a9; --bad:#ff7d8f; --warn:#ffc15e; --strike:#6f7ca0;
+  --pink:#ff9ec0; --pink-soft:#3b2644; --sun:#ffd257; --sun-soft:#383321; --lav:#b4a9ff; --lav-soft:#2d2a55; --sky:#8fd0ff; --sky-soft:#1f3354;
+  --star:#ffc93d; --star-off:#3d4970; --new:#b9afff; --new-soft:#2d2a55; --deal-fg:#ffa6c6; --mark:rgba(180,169,255,.24);
+  --notice-line:#5c4c24; --notice-fg:#ffd98a;
+  --t1-bg:#45dfa0; --t1-fg:#0b2a1e; --t1-row:#1b3342; --t2-bg:#1f4a3e; --t2-fg:#86f2c4;
+  --t3-bg:#2a3352; --t3-fg:#aeb9d6; --t4-bg:#40301f; --t4-fg:#ffb46e; --zebra:#1b2340;
+  --hero:linear-gradient(135deg,#173b3b 0%,#1e2649 50%,#30244c 78%,#272a58 100%);
+  --hero-line:#2c3760; --hero-glow:rgba(143,208,255,.2); --glow-1:#163338; --glow-2:#2a2145;
+  --tog-bg:#2d2a55; --tog-line:#4a4585; --knob:#141a2e; --knob-ink:#cdc5ff;
+  --shadow:0 2px 4px rgba(0,0,0,.18),0 10px 28px rgba(0,0,0,.28);
+}
 *{box-sizing:border-box}
 body{margin:0;color:var(--text);font:16px/1.55 "Nunito",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;
-  background:radial-gradient(900px 500px at 8% -5%,#e4fbef 0%,transparent 60%),radial-gradient(800px 500px at 100% 0%,#fff1f6 0%,transparent 55%),var(--bg)}
+  background:radial-gradient(900px 500px at 8% -5%,var(--glow-1) 0%,transparent 60%),radial-gradient(800px 500px at 100% 0%,var(--glow-2) 0%,transparent 55%),var(--bg)}
 .wrap{max-width:1240px;margin:0 auto;padding-block:24px 64px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
 select{padding:9px 14px;border:2px solid var(--line);border-radius:999px;background:var(--surface-2);color:var(--text);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
 select:focus-visible,.chip:focus-visible,.btn:focus-visible,.star:focus-visible,#head th:focus-visible,.cmp a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
@@ -42,18 +71,29 @@ h2::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--
 a{color:inherit}
 
 /* ---------- hero ---------- */
-.hero{position:relative;background:var(--hero);border:2px solid #fff;border-radius:28px;padding:30px 34px;display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center;overflow:hidden;box-shadow:var(--shadow)}
+.hero{position:relative;background:var(--hero);border:2px solid var(--hero-line);border-radius:28px;padding:30px 34px;display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center;overflow:hidden;box-shadow:var(--shadow)}
 .hero::before,.hero::after{content:"";position:absolute;border-radius:50%;pointer-events:none}
-.hero::before{right:-70px;top:-90px;width:300px;height:300px;background:radial-gradient(circle,#fff 0%,rgba(255,255,255,0) 70%)}
+.hero::before{right:-70px;top:-90px;width:300px;height:300px;background:radial-gradient(circle,var(--hero-glow) 0%,transparent 70%)}
 .hero::after{left:-60px;bottom:-110px;width:260px;height:260px;background:radial-gradient(circle,rgba(169,155,255,.25) 0%,rgba(169,155,255,0) 70%)}
 .hero > *{position:relative;z-index:1}
-.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);background:#fff;border-radius:999px;padding:6px 14px 6px 8px;box-shadow:0 2px 8px rgba(31,179,122,.12)}
+/* sun/moon switch in the hero's top corner */
+.hero .theme{position:absolute;top:16px;right:16px;z-index:2;width:60px;height:32px;padding:0;border:2px solid var(--tog-line);border-radius:999px;background:var(--tog-bg);cursor:pointer;box-shadow:0 2px 8px rgba(31,179,122,.14);transition:background-color .3s,border-color .3s}
+.theme::after{content:"";position:absolute;inset:-8px}
+.theme .knob{position:absolute;top:2px;left:2px;width:24px;height:24px;border-radius:50%;background:var(--knob);box-shadow:0 1px 4px rgba(0,0,0,.18);display:grid;place-items:center;transition:transform .35s cubic-bezier(.34,1.56,.64,1),background-color .3s}
+.theme svg{width:16px;height:16px;fill:var(--knob-ink)}
+.theme .sun path{fill:none;stroke:var(--knob-ink);stroke-width:2.4;stroke-linecap:round}
+.theme .moon,[data-theme="dark"] .theme .sun{display:none}
+[data-theme="dark"] .theme .moon{display:block}
+[data-theme="dark"] .theme .knob{transform:translateX(28px)}
+[data-theme="dark"] .theme::before{content:"";position:absolute;left:9px;top:6px;width:3px;height:3px;border-radius:50%;background:#fff;box-shadow:8px 7px 0 -.5px #fff,1px 13px 0 -.5px rgba(255,255,255,.7)}
+.theme:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);background:var(--surface);border-radius:999px;padding:6px 14px 6px 8px;box-shadow:0 2px 8px rgba(31,179,122,.12)}
 .cross{display:inline-block;flex:none;width:18px;height:18px;border-radius:6px;background:var(--accent);position:relative}
 .cross::before,.cross::after{content:"";position:absolute;background:var(--accent-ink);border-radius:2px}
 .cross::before{left:7.5px;top:3.5px;width:3px;height:11px}
 .cross::after{left:3.5px;top:7.5px;width:11px;height:3px}
-h1{font-family:var(--display);font-size:clamp(34px,5vw,52px);line-height:1.05;font-weight:700;margin:14px 0 10px;color:#24463b}
-h1 em{font-style:normal;color:var(--accent);background:linear-gradient(transparent 62%,var(--sun-soft) 62%);padding:0 4px;border-radius:6px}
+h1{font-family:var(--display);font-size:clamp(34px,5vw,52px);line-height:1.05;font-weight:700;margin:14px 0 10px;color:var(--heading)}
+h1 em{font-style:normal;color:var(--accent);background:linear-gradient(transparent 62%,var(--mark) 62%);padding:0 4px;border-radius:6px}
 .sub{color:var(--muted);margin:0;font-size:16px;max-width:620px}
 
 .doc{position:relative;display:flex;justify-content:center;width:220px}
@@ -67,7 +107,7 @@ h1 em{font-style:normal;color:var(--accent);background:linear-gradient(transpare
 @keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}
 @keyframes glint{0%,70%,100%{opacity:.3}80%{opacity:1}}
 @keyframes twinkle{0%,100%{transform:scale(.6);opacity:.5}50%{transform:scale(1.15);opacity:1}}
-@media (prefers-reduced-motion: reduce){.mascot svg,.glint,.spark{animation:none}}
+@media (prefers-reduced-motion: reduce){.mascot svg,.glint,.spark{animation:none} .theme .knob{transition:none}}
 
 /* ---------- filters ---------- */
 .panel{margin-top:22px;background:var(--surface);border-radius:26px;padding:20px 22px;display:grid;gap:14px;box-shadow:var(--shadow)}
@@ -75,9 +115,9 @@ h1 em{font-style:normal;color:var(--accent);background:linear-gradient(transpare
 .row > .lbl{font-family:var(--display);font-size:15px;font-weight:600;color:var(--muted)}
 .controls{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{border:2px solid var(--line);background:#fff;color:var(--text);border-radius:999px;padding:6px 15px;font:inherit;font-size:15px;font-weight:700;cursor:pointer;transition:transform .12s,border-color .15s,background .15s}
+.chip{border:2px solid var(--line);background:var(--surface);color:var(--text);border-radius:999px;padding:6px 15px;font:inherit;font-size:15px;font-weight:700;cursor:pointer;transition:transform .12s,border-color .15s,background .15s}
 .chip:hover{border-color:var(--accent);transform:translateY(-1px)}
-.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 4px 12px rgba(31,179,122,.3)}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);box-shadow:0 4px 12px rgba(31,179,122,.3)}
 .chip .n{opacity:.65;margin-left:6px;font-size:12px}
 input[type=search],input[type=number]{padding:10px 16px;border:2px solid var(--line);border-radius:999px;background:var(--surface-2);color:var(--text);font:inherit;font-size:15px;outline:none;transition:border-color .15s,box-shadow .15s}
 input[type=search]:focus,input[type=number]:focus{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
@@ -85,17 +125,17 @@ input[type=search]{flex:1 1 260px;min-width:0}
 input[type=number]{width:96px}
 label.tog,label.fld{display:flex;gap:8px;align-items:center;font-size:15px;font-weight:600;cursor:pointer}
 label.tog input{width:18px;height:18px;accent-color:var(--accent)}
-.btn{border:2px solid var(--line);background:#fff;color:var(--text);border-radius:999px;padding:8px 18px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.btn{border:2px solid var(--line);background:var(--surface);color:var(--text);border-radius:999px;padding:8px 18px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .btn:hover{border-color:var(--accent);color:var(--accent)}
 #csv{background:var(--sun-soft);border-color:var(--sun)}
 .actions{margin-left:auto;display:flex;gap:8px}
 
-/* ---------- doc's picks ---------- */
+/* ---------- Reptard's picks ---------- */
 .summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:18px 0 24px}
 .card{min-width:0;background:var(--surface);border-radius:24px;padding:18px 20px;box-shadow:var(--shadow);position:relative;border-top:6px solid var(--c,var(--accent));transition:transform .15s}
 .card:hover{transform:translateY(-3px)}
-.card:nth-child(5n+1){--c:#1fb37a;--cs:#e2f8ee} .card:nth-child(5n+2){--c:#ff8fb3;--cs:#ffe8f0} .card:nth-child(5n+3){--c:#ffc53d;--cs:#fff6d9}
-.card:nth-child(5n+4){--c:#a99bff;--cs:#f0edff} .card:nth-child(5n+5){--c:#7cc8ff;--cs:#e6f4ff}
+.card:nth-child(5n+1){--c:var(--accent);--cs:var(--accent-soft)} .card:nth-child(5n+2){--c:var(--pink);--cs:var(--pink-soft)} .card:nth-child(5n+3){--c:#ffc53d;--cs:var(--sun-soft)}
+.card:nth-child(5n+4){--c:var(--lav);--cs:var(--lav-soft)} .card:nth-child(5n+5){--c:var(--sky);--cs:var(--sky-soft)}
 .card .k{display:inline-flex;align-items:center;gap:6px;font-family:var(--display);font-size:14px;color:var(--text);font-weight:600;background:var(--cs,var(--accent-soft));border-radius:999px;padding:3px 12px 3px 4px}
 .card .k .cross{background:var(--c,var(--accent))}
 .card .v{font-family:var(--display);font-size:32px;font-weight:600;color:var(--good);margin:8px 0 2px}
@@ -129,7 +169,7 @@ tr:last-child td{border-bottom:none}
 .brand{font-size:13px;color:var(--muted)}
 .tags{margin-top:4px;display:flex;flex-wrap:wrap;gap:4px}
 .deal,.newb{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:1px 10px}
-.deal{background:var(--pink-soft);color:#d0507f}
+.deal{background:var(--pink-soft);color:var(--deal-fg)}
 .newb{background:var(--new-soft);color:var(--new)}
 .price{font-weight:700}
 s{color:var(--strike);font-size:13px;margin-left:5px;font-weight:400}
@@ -146,7 +186,7 @@ s{color:var(--strike);font-size:13px;margin-left:5px;font-weight:400}
 .t2 .pill,.pill.t2{background:var(--t2-bg);color:var(--t2-fg)}
 .t4 .pill,.pill.t4{background:var(--t4-bg);color:var(--t4-fg)}
 .t1 .tl{color:var(--good)}
-.star{border:0;background:none;cursor:pointer;font-size:20px;line-height:1;color:var(--line);padding:0}
+.star{border:0;background:none;cursor:pointer;font-size:20px;line-height:1;color:var(--star-off);padding:0}
 .star.on{color:var(--star)}
 .star:hover{color:var(--star)}
 td.st{width:34px;padding-right:0}
@@ -158,12 +198,13 @@ td.st{width:34px;padding-right:0}
 .cmp td.best a{background:var(--t1-bg);color:var(--t1-fg);border-radius:8px;padding:4px 10px;font-weight:800;text-decoration:none}
 .cmp td.dim{color:var(--muted)}
 .hint{color:var(--muted);font-size:13px;margin:8px 4px 0}
-.notice{margin:16px 0 0;background:var(--sun-soft);border:2px solid #ffe3a3;border-radius:18px;padding:10px 16px;font-size:14px;font-weight:700;color:#8a5a00}
+.notice{margin:16px 0 0;background:var(--sun-soft);border:2px solid var(--notice-line);border-radius:18px;padding:10px 16px;font-size:14px;font-weight:700;color:var(--notice-fg)}
 .foot{color:var(--muted);font-size:13px;margin-top:20px;max-width:900px}
 .more{display:block;margin:14px auto 0}
 @media (max-width:820px){
   .hero{padding:22px 18px;gap:12px}
-  .doc{width:auto}
+  .hero .theme{top:12px;right:12px}
+  .doc{width:auto;align-self:end}
   .mascot{width:130px}
 }
 @media (max-width:700px){
@@ -172,6 +213,7 @@ td.st{width:34px;padding-right:0}
   .hero{padding:20px 16px;border-radius:24px}
   .sub{font-size:15px}
   .hero{grid-template-columns:minmax(0,1fr) auto;align-items:start}
+  .doc{align-self:start;padding-top:34px}
   .mascot{width:92px}
   .hero > *,.row > *{min-width:0}
   .panel{padding:16px;border-radius:22px;gap:12px}
@@ -220,13 +262,14 @@ td.st{width:34px;padding-right:0}
 <body>
 <div class="wrap">
   <header class="hero">
+    <button class="theme" id="themeBtn" type="button" role="switch" aria-checked="false" aria-label="Dark mode" title="Switch to dark mode"><span class="knob" aria-hidden="true"><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.6"/><path d="M12 1.8v2.6M12 19.6v2.6M1.8 12h2.6M19.6 12h2.6M4.8 4.8l1.8 1.8M17.4 17.4l1.8 1.8M4.8 19.2l1.8-1.8M17.4 6.6l1.8-1.8"/></svg><svg class="moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></span></button>
     <div>
       <span class="eyebrow"><span class="cross"></span>THC price lab</span>
-      <h1>Doc Bud's <em>Deal Lab</em></h1>
+      <h1>Reptard's <em>Deal Lab</em></h1>
       <p class="sub" id="sub"></p>
     </div>
     <div class="doc">
-      <div class="mascot" role="img" aria-label="Doc Bud, the deal-hunting capybara in a lab coat">
+      <div class="mascot" role="img" aria-label="Reptard, the deal-hunting T. rex in a lab coat">
         <svg viewBox="-6 -12 214 238" role="img" aria-hidden="true">
           <!-- sparkles -->
           <path class="spark" d="M24 30 Q25.8 37.2 33 39 Q25.8 40.8 24 48 Q22.2 40.8 15 39 Q22.2 37.2 24 30Z" fill="#ffd257"/>
@@ -234,85 +277,91 @@ td.st{width:34px;padding-right:0}
           <path class="spark s3" d="M12 112 Q13.2 116.8 18 118 Q13.2 119.2 12 124 Q10.8 119.2 6 118 Q10.8 116.8 12 112Z" fill="#ff8fb3"/>
           <path class="spark s2" d="M196 110 Q197.2 114.8 202 116 Q197.2 117.2 196 122 Q194.8 117.2 190 116 Q194.8 114.8 196 110Z" fill="#7cc8ff"/>
           <!-- ground shadow -->
-          <ellipse cx="100" cy="219" rx="48" ry="6" fill="#2c4a40" opacity=".08"/>
+          <ellipse cx="110" cy="219" rx="60" ry="6" fill="#2c4a40" opacity=".08"/>
+          <!-- tail, with spikes peeking over the top -->
+          <g fill="#ffb36b" stroke="#f0924a" stroke-width="2" stroke-linejoin="round">
+            <path d="M157 176 L163 164 L169 178 Z"/><path d="M172 180 L180 168 L184 182 Z"/><path d="M186 180 L196 171 L196 183 Z"/>
+          </g>
+          <path d="M144 171 C162 173 178 183 192 180 C199 178 204 173 208 164 C209 177 203 191 190 196 C173 201 157 198 144 195 Z" fill="#8fdc7a" stroke="#5bb766" stroke-width="2.5" stroke-linejoin="round"/>
           <!-- legs + sneakers -->
-          <rect x="83" y="194" width="12" height="18" rx="6" fill="#b4825a"/>
-          <rect x="105" y="194" width="12" height="18" rx="6" fill="#b4825a"/>
+          <rect x="81" y="190" width="15" height="22" rx="7" fill="#8fdc7a" stroke="#5bb766" stroke-width="2"/>
+          <rect x="104" y="190" width="15" height="22" rx="7" fill="#8fdc7a" stroke="#5bb766" stroke-width="2"/>
           <path d="M74 216 q0 -9 13 -9 q9 0 10 9z" fill="#ff8fb3"/>
           <path d="M126 216 q0 -9 -13 -9 q-9 0 -10 9z" fill="#ff8fb3"/>
           <rect x="73" y="214" width="25" height="4" rx="2" fill="#fff" stroke="#f2c6d6" stroke-width="1"/>
           <rect x="102" y="214" width="25" height="4" rx="2" fill="#fff" stroke="#f2c6d6" stroke-width="1"/>
           <!-- lab coat -->
           <path d="M58 120 Q100 106 142 120 L151 194 Q151 202 142 202 L58 202 Q49 202 49 194 Z" fill="#ffffff" stroke="#cfe6dc" stroke-width="2.5" stroke-linejoin="round"/>
-          <path d="M85 117 L100 148 L115 117 Z" fill="#9be08a"/>
+          <path d="M85 117 L100 148 L115 117 Z" fill="#e3f7cf"/>
           <path d="M84 116 L100 150 L116 116" fill="none" stroke="#cfe6dc" stroke-width="2.5" stroke-linejoin="round"/>
           <line x1="100" y1="150" x2="100" y2="201" stroke="#e3f0ea" stroke-width="2"/>
           <circle cx="105" cy="165" r="2.4" fill="#ffc53d"/><circle cx="105" cy="180" r="2.4" fill="#ffc53d"/>
           <rect x="117" y="151" width="21" height="16" rx="5" fill="#f6fbf8" stroke="#cfe6dc" stroke-width="2"/>
           <rect x="121.5" y="140" width="5" height="15" rx="2.5" fill="#7cc8ff"/>
           <rect x="129" y="143" width="5" height="12" rx="2.5" fill="#ff8fb3"/>
-          <path d="M76.5 147 c-6 -4 -9 -7 -9 -10.5 c0 -2.5 2 -4.3 4.3 -4.3 c2 0 3.6 1.2 4.7 2.8 c1.1 -1.6 2.7 -2.8 4.7 -2.8 c2.3 0 4.3 1.8 4.3 4.3 c0 3.5 -3 6.5 -9 10.5z" fill="#ff8fb3"/>
+          <!-- leaf badge -->
+          <g transform="translate(75 150) scale(.62)" fill="#6cc46a" stroke="#4a9e57" stroke-width="2" stroke-linejoin="round">
+            <path d="M0 -4 C3.4 -9 3.8 -16 0 -25 C-3.8 -16 -3.4 -9 0 -4Z"/>
+            <path transform="rotate(-36 0 -4)" d="M0 -4 C3 -8.5 3.4 -14 0 -21 C-3.4 -14 -3 -8.5 0 -4Z"/>
+            <path transform="rotate(36 0 -4)" d="M0 -4 C3 -8.5 3.4 -14 0 -21 C-3.4 -14 -3 -8.5 0 -4Z"/>
+            <path transform="rotate(-72 0 -4)" d="M0 -4 C2.4 -7 2.7 -11 0 -15 C-2.7 -11 -2.4 -7 0 -4Z"/>
+            <path transform="rotate(72 0 -4)" d="M0 -4 C2.4 -7 2.7 -11 0 -15 C-2.7 -11 -2.4 -7 0 -4Z"/>
+            <path d="M0 -4 L0 4" fill="none"/>
+          </g>
           <!-- bow tie -->
           <path d="M100 125 L89.5 119 Q87.5 125 89.5 131 Z M100 125 L110.5 119 Q112.5 125 110.5 131 Z" fill="#a99bff" stroke="#8b7cf0" stroke-width="1.6" stroke-linejoin="round"/>
           <circle cx="100" cy="125" r="3.2" fill="#8b7cf0"/>
-          <!-- left arm + clipboard -->
-          <path d="M62 127 Q45 146 50 165" fill="none" stroke="#cfe6dc" stroke-width="17" stroke-linecap="round"/>
-          <path d="M62 127 Q45 146 50 165" fill="none" stroke="#ffffff" stroke-width="12.5" stroke-linecap="round"/>
-          <rect x="21" y="147" width="33" height="43" rx="7" fill="#ffd98a" stroke="#f0b94a" stroke-width="2"/>
-          <rect x="25.5" y="154" width="24" height="31" rx="4" fill="#ffffff"/>
-          <rect x="31.5" y="143" width="12" height="7" rx="3.5" fill="#a99bff"/>
-          <path d="M29.5 162 l3 3 5-6" fill="none" stroke="#1fb37a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-          <line x1="40" y1="162" x2="46" y2="162" stroke="#d9e9e2" stroke-width="2.2" stroke-linecap="round"/>
-          <path d="M29.5 171 l3 3 5-6" fill="none" stroke="#1fb37a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-          <line x1="40" y1="171" x2="46" y2="171" stroke="#d9e9e2" stroke-width="2.2" stroke-linecap="round"/>
-          <path d="M37.5 183 c-3.5 -2.4 -5.3 -4 -5.3 -6 c0 -1.5 1.2 -2.5 2.5 -2.5 c1.2 0 2.1 .7 2.8 1.6 c.7 -.9 1.6 -1.6 2.8 -1.6 c1.3 0 2.5 1 2.5 2.5 c0 2 -1.8 3.6 -5.3 6z" fill="#ff8fb3"/>
-          <circle cx="51" cy="167" r="7.5" fill="#c99566" stroke="#a8774c" stroke-width="2"/>
-          <!-- right arm + magnifier -->
-          <path d="M138 127 Q158 121 163 101" fill="none" stroke="#cfe6dc" stroke-width="17" stroke-linecap="round"/>
-          <path d="M138 127 Q158 121 163 101" fill="none" stroke="#ffffff" stroke-width="12.5" stroke-linecap="round"/>
-          <line x1="166" y1="92" x2="173" y2="78" stroke="#a99bff" stroke-width="7" stroke-linecap="round"/>
-          <circle cx="164" cy="97" r="7.5" fill="#c99566" stroke="#a8774c" stroke-width="2"/>
-          <circle cx="180" cy="60" r="17" fill="#e6f6ff" stroke="#a99bff" stroke-width="5"/>
-          <text x="180" y="67.5" font-size="20" font-weight="800" fill="#1fb37a" text-anchor="middle" font-family="Fredoka,system-ui,sans-serif">¢</text>
-          <path class="glint" d="M169 54 q3 -8 11 -10" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/>
-          <!-- capybara head: little ears, tall boxy head -->
-          <g fill="#b4825a" stroke="#a8774c" stroke-width="2.5">
-            <ellipse cx="61" cy="25" rx="8" ry="6.5" transform="rotate(-32 61 25)"/>
-            <ellipse cx="139" cy="25" rx="8" ry="6.5" transform="rotate(32 139 25)"/>
+          <!-- tiny left arm + clipboard -->
+          <rect x="19" y="139" width="27" height="36" rx="6" fill="#ffd98a" stroke="#f0b94a" stroke-width="2"/>
+          <rect x="23" y="145" width="19" height="25" rx="3.5" fill="#ffffff"/>
+          <rect x="27" y="135.5" width="11" height="6" rx="3" fill="#a99bff"/>
+          <path d="M26 152 l2.5 2.5 4.5-5" fill="none" stroke="#1fb37a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="35" y1="152" x2="39" y2="152" stroke="#d9e9e2" stroke-width="2" stroke-linecap="round"/>
+          <path d="M26 161 l2.5 2.5 4.5-5" fill="none" stroke="#1fb37a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="35" y1="161" x2="39" y2="161" stroke="#d9e9e2" stroke-width="2" stroke-linecap="round"/>
+          <path d="M61 125 Q53 128 50 135" fill="none" stroke="#cfe6dc" stroke-width="15" stroke-linecap="round"/>
+          <path d="M61 125 Q53 128 50 135" fill="none" stroke="#ffffff" stroke-width="10.5" stroke-linecap="round"/>
+          <circle cx="47.5" cy="140" r="5.5" fill="#8fdc7a" stroke="#5bb766" stroke-width="2"/>
+          <!-- tiny right arm + a very long magnifier -->
+          <path d="M139 125 Q147 128 150 135" fill="none" stroke="#cfe6dc" stroke-width="15" stroke-linecap="round"/>
+          <path d="M139 125 Q147 128 150 135" fill="none" stroke="#ffffff" stroke-width="10.5" stroke-linecap="round"/>
+          <line x1="154" y1="138" x2="174.5" y2="80" stroke="#a99bff" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="152.5" cy="140" r="5.5" fill="#8fdc7a" stroke="#5bb766" stroke-width="2"/>
+          <circle cx="182" cy="62" r="17" fill="#e6f6ff" stroke="#a99bff" stroke-width="5"/>
+          <text x="182" y="69.5" font-size="20" font-weight="800" fill="#1fb37a" text-anchor="middle" font-family="Fredoka,system-ui,sans-serif">¢</text>
+          <path class="glint" d="M171 56 q3 -8 11 -10" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/>
+          <!-- T-rex head: spikes, head, snout -->
+          <g fill="#ffb36b" stroke="#f0924a" stroke-width="2" stroke-linejoin="round">
+            <path d="M85 23 L89 7 L97 20 Z"/><path d="M96 19 L103 1 L110 19 Z"/><path d="M109 20 L117 7 L120 24 Z"/>
           </g>
-          <ellipse cx="61.6" cy="25.6" rx="3.8" ry="2.9" fill="#f2a8a0" transform="rotate(-32 61.6 25.6)"/>
-          <ellipse cx="138.4" cy="25.6" rx="3.8" ry="2.9" fill="#f2a8a0" transform="rotate(32 138.4 25.6)"/>
-          <path d="M100 18 C127 18 141 28 142 50 C143 66 147 78 147 92 C147 108 128 117 100 117 C72 117 53 108 53 92 C53 78 57 66 58 50 C59 28 73 18 100 18 Z" fill="#c99566" stroke="#a8774c" stroke-width="2.5" stroke-linejoin="round"/>
-          <ellipse cx="84" cy="28" rx="15" ry="5" fill="#ffffff" opacity=".22" transform="rotate(-8 84 28)"/>
-          <!-- leaf sprout -->
-          <g transform="translate(105 20) rotate(14)">
-            <path d="M0 2 L0 -6" stroke="#4a9e57" stroke-width="2.2" stroke-linecap="round"/>
-            <g fill="#74c76c" stroke="#4a9e57" stroke-width="1.3" stroke-linejoin="round">
-              <path d="M0 -4 C3.4 -9 3.8 -16 0 -25 C-3.8 -16 -3.4 -9 0 -4Z"/>
-              <path transform="rotate(-36 0 -4)" d="M0 -4 C3 -8.5 3.4 -14 0 -21 C-3.4 -14 -3 -8.5 0 -4Z"/>
-              <path transform="rotate(36 0 -4)" d="M0 -4 C3 -8.5 3.4 -14 0 -21 C-3.4 -14 -3 -8.5 0 -4Z"/>
-              <path transform="rotate(-72 0 -4)" d="M0 -4 C2.4 -7 2.7 -11 0 -15 C-2.7 -11 -2.4 -7 0 -4Z"/>
-              <path transform="rotate(72 0 -4)" d="M0 -4 C2.4 -7 2.7 -11 0 -15 C-2.7 -11 -2.4 -7 0 -4Z"/>
-            </g>
+          <path d="M100 18 C130 18 150 32 151 58 C152 76 157 90 153 104 C148 118 127 123 100 123 C73 123 52 118 47 104 C43 90 48 76 49 58 C50 32 70 18 100 18 Z" fill="#8fdc7a" stroke="#5bb766" stroke-width="2.5" stroke-linejoin="round"/>
+          <ellipse cx="82" cy="30" rx="14" ry="5" fill="#ffffff" opacity=".3" transform="rotate(-10 82 30)"/>
+          <g fill="#74c766" opacity=".75">
+            <circle cx="66" cy="36" r="3.4"/><circle cx="134" cy="38" r="3"/><circle cx="58" cy="66" r="2.6"/><circle cx="142" cy="70" r="3.2"/><circle cx="127" cy="28" r="2"/>
           </g>
-          <!-- face: glasses up high, big nose down low -->
-          <path d="M68 30 q8 -4.5 16 -1" fill="none" stroke="#8a5a35" stroke-width="2.6" stroke-linecap="round"/>
-          <path d="M116 29 q8 -3.5 16 1" fill="none" stroke="#8a5a35" stroke-width="2.6" stroke-linecap="round"/>
+          <ellipse cx="100" cy="77" rx="28" ry="14" fill="#a6e892"/>
+          <ellipse cx="92" cy="74" rx="2.7" ry="1.9" fill="#3d6b4c" transform="rotate(-20 92 74)"/>
+          <ellipse cx="108" cy="74" rx="2.7" ry="1.9" fill="#3d6b4c" transform="rotate(20 108 74)"/>
+          <!-- face -->
+          <path d="M65 37 q13 -9 26 -1" fill="none" stroke="#5bb766" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M109 36 q13 -8 26 1" fill="none" stroke="#5bb766" stroke-width="3.2" stroke-linecap="round"/>
           <g fill="none" stroke="#a99bff" stroke-width="2.6" stroke-linecap="round">
-            <path d="M67 43 L58 39.5"/><path d="M133 43 L142 39.5"/><path d="M89 44 q11 -5.5 22 0"/>
+            <path d="M66.5 47 L55 43"/><path d="M133.5 47 L145 43"/><path d="M89.5 49 q10.5 -5 21 0"/>
           </g>
-          <circle cx="78" cy="46" r="11" fill="#ffffff" fill-opacity=".7" stroke="#a99bff" stroke-width="3"/>
-          <circle cx="122" cy="46" r="11" fill="#ffffff" fill-opacity=".7" stroke="#a99bff" stroke-width="3"/>
-          <ellipse cx="78" cy="47" rx="4.2" ry="5" fill="#2c3a35"/><ellipse cx="122" cy="47" rx="4.2" ry="5" fill="#2c3a35"/>
-          <circle cx="79.9" cy="44.8" r="1.7" fill="#fff"/><circle cx="123.9" cy="44.8" r="1.7" fill="#fff"/>
-          <circle cx="76.7" cy="49.4" r=".85" fill="#fff"/><circle cx="120.7" cy="49.4" r=".85" fill="#fff"/>
-          <ellipse cx="66" cy="75" rx="7" ry="4.2" fill="#ff8fb3" opacity=".5"/>
-          <ellipse cx="134" cy="75" rx="7" ry="4.2" fill="#ff8fb3" opacity=".5"/>
-          <path d="M82 84 C82 77 118 77 118 84 C118 91 110 95 100 95 C90 95 82 91 82 84 Z" fill="#5c3b2a"/>
-          <ellipse cx="91" cy="84.5" rx="2.8" ry="1.8" fill="#2e1c13" transform="rotate(-18 91 84.5)"/>
-          <ellipse cx="109" cy="84.5" rx="2.8" ry="1.8" fill="#2e1c13" transform="rotate(18 109 84.5)"/>
-          <ellipse cx="98" cy="80" rx="7" ry="1.6" fill="#fff" opacity=".32"/>
-          <path d="M100 95 V99.5 M93.5 100 Q96.8 104 100 100 Q103.2 104 106.5 100" fill="none" stroke="#5c3b2a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="78" cy="50" r="11.5" fill="#ffffff" fill-opacity=".7" stroke="#a99bff" stroke-width="3"/>
+          <circle cx="122" cy="50" r="11.5" fill="#ffffff" fill-opacity=".7" stroke="#a99bff" stroke-width="3"/>
+          <ellipse cx="78" cy="51" rx="4.4" ry="5.2" fill="#2c3a35"/><ellipse cx="122" cy="51" rx="4.4" ry="5.2" fill="#2c3a35"/>
+          <circle cx="80" cy="48.7" r="1.8" fill="#fff"/><circle cx="124" cy="48.7" r="1.8" fill="#fff"/>
+          <circle cx="76.6" cy="53.4" r=".9" fill="#fff"/><circle cx="120.6" cy="53.4" r=".9" fill="#fff"/>
+          <ellipse cx="59" cy="86" rx="7" ry="4.2" fill="#ff8fb3" opacity=".55"/>
+          <ellipse cx="141" cy="86" rx="7" ry="4.2" fill="#ff8fb3" opacity=".55"/>
+          <!-- big toothy grin -->
+          <path d="M66 92 Q100 104 134 92 Q128 116 100 117 Q72 116 66 92 Z" fill="#7a3a48" stroke="#5bb766" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M86 111 Q100 102 114 111 Q100 117 86 111 Z" fill="#ff8fa3"/>
+          <g fill="#ffffff" stroke="#ffffff" stroke-width="1" stroke-linejoin="round">
+            <path d="M73 94.6 L76 100.5 L79 95.4 Z"/><path d="M85 97 L88 103 L91 97.6 Z"/>
+            <path d="M109 97.6 L112 103 L115 97 Z"/><path d="M121 95.4 L124 100.5 L127 94.6 Z"/>
+          </g>
         </svg>
       </div>
     </div>
@@ -344,7 +393,7 @@ td.st{width:34px;padding-right:0}
     </div></div>
   </div>
 
-  <h2>Doc's picks</h2>
+  <h2>Reptard's picks</h2>
   <div class="summary" id="summary"></div>
 
   <div class="legend"><span id="legendLead"></span>
@@ -370,6 +419,21 @@ td.st{width:34px;padding-right:0}
 </div>
 
 <script>
+// Sun/moon switch. It works even if the price list fails to load.
+const themeBtn = document.getElementById("themeBtn");
+function showTheme() {
+  const dark = document.documentElement.dataset.theme === "dark";
+  themeBtn.setAttribute("aria-checked", dark);
+  themeBtn.title = dark ? "Switch to light mode" : "Switch to dark mode";
+}
+themeBtn.onclick = () => {
+  const dark = document.documentElement.dataset.theme !== "dark";
+  setTheme(dark);
+  try { localStorage.setItem("thcTheme", dark ? "dark" : "light"); } catch (e) {}
+  showTheme();
+};
+showTheme();
+
 // The local page has the price list embedded; the shared web version loads it from data.json.
 const EMBEDDED = /*__DATA__*/null;
 if (EMBEDDED) boot(EMBEDDED);
@@ -576,7 +640,7 @@ function render(){
      <div class="go">View product →</div></a>`).join("");
   const empty = state.favs && !favs.size
     ? `<b>No favorites yet.</b>Tap the ★ next to any product to save it here.`
-    : `<b>Doc Bud came up empty.</b>No deals match these filters. Try loosening them, or tick “Show all products”.`;
+    : `<b>Reptard came up empty.</b>No deals match these filters. Try loosening them, or tick “Show all products”.`;
   $("body").innerHTML = rows.slice(0, shown).map((i, n) => `<tr class="${i.tier?"t"+i.tier:""}">
     <td class="st"><button class="star ${favs.has(i.key)?"on":""}" data-n="${n}" title="${favs.has(i.key)?"Remove from":"Add to"} favorites" aria-label="Favorite" aria-pressed="${favs.has(i.key)}">★</button></td>
     <td class="prod"><div class="brand">${esc(i.brand)}</div><a href="${esc(i.url)}" target="_blank" rel="noopener">${esc(i.name)}</a>${i.is_new||i.deal||i.note?`<div class="tags">${i.is_new?`<span class="newb">New</span>`:""}${i.deal?`<span class="deal">${esc(i.deal)}</span>`:""}${i.note?`<span class="note">${esc(i.note)}</span>`:""}</div>`:""}</td>

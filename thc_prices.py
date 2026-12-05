@@ -572,7 +572,7 @@ def report(complete):
 
 
 MANIFEST = {
-    "name": "Doc Bud's Deal Lab", "short_name": "Deal Lab",
+    "name": "Reptard's Deal Lab", "short_name": "Deal Lab",
     "description": "Utah dispensary deals ranked by price per mg of THC.",
     "start_url": "./", "scope": "./", "display": "standalone",
     "background_color": "#fbfdf9", "theme_color": "#fbfdf9",
