@@ -549,13 +549,10 @@ themeBtn.onclick = () => {
 showTheme();
 
 // Dino's smoke-out. When nobody touches the page for a while she starts filling it with smoke;
-// shake the phone, wiggle the mouse, press Esc or tap the button to clear the air.
+// scroll up and down, press Esc or tap the button to clear the air.
 const dinoHaze = (() => {
   const START = 10000, FILL = 40000, TICK = 500;   // starts after 10 s untouched, full 40 s later
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
-  const touch = matchMedia("(pointer: coarse)").matches;
-  const askMotion = typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission === "function";
-  let motionOK = !askMotion;   // iPhones only send shakes after a tap says yes
   const box = document.createElement("div");
   box.className = "haze"; box.setAttribute("aria-hidden", "true"); box.innerHTML = '<div class="tint"></div>';
   const tint = box.firstChild;
@@ -610,9 +607,7 @@ const dinoHaze = (() => {
   const btn = document.createElement("button");
   btn.type = "button"; btn.className = "clear-air"; btn.hidden = true;
   document.body.append(box, btn);
-  const label = () => btn.textContent = !touch ? "💨 Smoky in here! Wiggle your mouse to clear it"
-    : motionOK ? "💨 Smoky in here! Shake to clear it" : "💨 Smoky in here! Tap to clear it";
-  label();
+  btn.textContent = "💨 Smoky in here! Scroll up and down to clear it";
 
   let level = 0, shown = 0, idle = 0;
   function mouth() {   // where her mouth is on screen, so the clouds come out of it
@@ -644,7 +639,6 @@ const dinoHaze = (() => {
       if (c.dataset.out && !reduce.matches) c.style.transform = `translate(${Math.cos(n * 2.4) * 110}vw,${Math.sin(n * 2.4) * 110}vh) scale(1.4)`;
       c.style.opacity = "0"; delete c.dataset.out;
     });
-    label();
     setTimeout(() => {
       box.classList.remove("clearing");
       clouds.slice(shown).forEach(c => { c.style.transition = "none"; c.style.transform = ""; c.getBoundingClientRect(); c.style.transition = ""; });
@@ -656,53 +650,30 @@ const dinoHaze = (() => {
     if (idle > START && level < 1) { level = Math.min(1, level + TICK / FILL); render(); }
   }, TICK);
 
-  // Using the page pauses the smoke (it doesn't clear it: that takes a shake).
+  // Using the page pauses the smoke (it doesn't clear it: that takes scrolling up and down).
   const busy = () => { idle = 0; };
   for (const ev of ["pointerdown", "keydown", "wheel", "touchstart", "scroll"]) addEventListener(ev, busy, {passive: true});
   addEventListener("keydown", e => { if (e.key === "Escape") clear(); });
 
-  // A shake: three hard jolts within 1.2 s. A jolt is the phone being pushed harder than about 1 g
-  // (walking and turning the phone stay well under that).
-  let lastJolt = 0, jolts = [], calm = null;
-  function onMotion(e) {
-    let push;
-    const a = e.acceleration, g = e.accelerationIncludingGravity;
-    if (a && a.x != null) push = Math.hypot(a.x, a.y, a.z);
-    else if (g && g.x != null) {   // no gravity-free reading: compare with a slow running average (that's gravity)
-      calm = calm ? calm.map((v, i) => v * .9 + [g.x, g.y, g.z][i] * .1) : [g.x, g.y, g.z];
-      push = Math.hypot(g.x - calm[0], g.y - calm[1], g.z - calm[2]);
-    } else return;
-    const now = performance.now();
-    if (push < 11 || now - lastJolt < 120) return;
-    lastJolt = now;
-    jolts = jolts.filter(t => now - t < 1200).concat(now);
-    if (jolts.length >= 3) { jolts = []; clear(); }
-  }
-  addEventListener("devicemotion", onMotion);
-
-  // On a computer, a quick side-to-side mouse wiggle counts as a shake.
-  let lastX = null, dir = 0, travel = 0, flips = [];
-  addEventListener("pointermove", e => {
-    if (e.pointerType !== "mouse") return;
-    idle = 0;
-    if (lastX !== null) {
-      const dx = e.clientX - lastX, d = Math.sign(dx);
-      if (d && d !== dir) {
-        const now = performance.now();
-        if (travel > 30) flips = flips.filter(t => now - t < 1000).concat(now);
-        if (flips.length >= 5 && level) { flips = []; clear(); }
-        dir = d; travel = 0;
+  // Scrolling up and down clears the air: down, up, down, up (each at least 40 px) within 3 s.
+  // Reading down the list, or scrolling back up once to look again, doesn't.
+  let lastY = scrollY, dir = 0, travel = 0, flips = [];
+  function moved(dy) {
+    if (!dy) return;
+    const d = Math.sign(dy);
+    if (d !== dir) {
+      const now = performance.now();
+      if (travel >= 40) {
+        flips = flips.filter(t => now - t < 3000).concat(now);
+        if (flips.length >= 3 && level) { flips = []; clear(); }
       }
-      travel += Math.abs(dx);
+      dir = d; travel = 0;
     }
-    lastX = e.clientX;
-  });
+    travel += Math.abs(dy);
+  }
+  addEventListener("scroll", () => { const y = scrollY; moved(y - lastY); lastY = y; }, {passive: true});
 
-  btn.onclick = () => {
-    if (touch && !motionOK && askMotion)   // on an iPhone, the first tap also asks to feel shakes for next time
-      DeviceMotionEvent.requestPermission().then(r => { motionOK = r === "granted"; label(); }, () => {});
-    clear();
-  };
+  btn.onclick = clear;
   return {get level() { return level; }, total: clouds.length, fill(v) { level = v; render(); }, clear};
 })();
 
