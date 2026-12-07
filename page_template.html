@@ -41,7 +41,7 @@ setTheme(savedTheme === "dark");
   --t3-bg:#f1f5f3; --t3-fg:#5e756d; --t4-bg:#fff0e0; --t4-fg:#c2700a; --zebra:#fcfefc;
   --hero:linear-gradient(135deg,#dbfaec 0%,#fff9ea 50%,#ffeef5 78%,#eeeaff 100%);
   --hero-line:#ffffff; --hero-glow:#ffffff; --glow-1:#e4fbef; --glow-2:#fff1f6;
-  --tog-bg:#fff1c2; --tog-line:#ffffff; --knob:#ffffff; --knob-ink:#ffb31a; --smoke:#ffffff; --smoke-line:#cdc4f3;
+  --tog-bg:#fff1c2; --tog-line:#ffffff; --knob:#ffffff; --knob-ink:#ffb31a; --smoke:#ffffff; --smoke-line:#cdc4f3; --haze:rgba(236,233,250,.9);
   --shadow:0 2px 4px rgba(44,74,64,.04),0 10px 28px rgba(44,74,64,.07);
   --display:"Fredoka","Nunito",system-ui,sans-serif;
 }
@@ -57,7 +57,7 @@ setTheme(savedTheme === "dark");
   --t3-bg:#2a3352; --t3-fg:#aeb9d6; --t4-bg:#40301f; --t4-fg:#ffb46e; --zebra:#1b2340;
   --hero:linear-gradient(135deg,#173b3b 0%,#1e2649 50%,#30244c 78%,#272a58 100%);
   --hero-line:#2c3760; --hero-glow:rgba(143,208,255,.2); --glow-1:#163338; --glow-2:#2a2145;
-  --tog-bg:#2d2a55; --tog-line:#4a4585; --knob:#141a2e; --knob-ink:#cdc5ff; --smoke:#ece9ff; --smoke-line:#a99bff;
+  --tog-bg:#2d2a55; --tog-line:#4a4585; --knob:#141a2e; --knob-ink:#cdc5ff; --smoke:#ece9ff; --smoke-line:#a99bff; --haze:rgba(118,112,170,.6);
   --shadow:0 2px 4px rgba(0,0,0,.18),0 10px 28px rgba(0,0,0,.28);
 }
 *{box-sizing:border-box}
@@ -112,7 +112,7 @@ h1 em{font-style:normal;color:var(--accent);background:linear-gradient(transpare
 @keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}
 @keyframes twinkle{0%,100%{transform:scale(.6);opacity:.5}50%{transform:scale(1.15);opacity:1}}
 /* Her bong rip, a 6-second loop: bring the bong up, pull (bubbles, glowing bowl, milky glass)
-   with her eyes closed, tip it away, then blow three puffs that drift up past her cheek.
+   with her eyes closed, tip it away, then blow six puffs that drift up past her cheek.
    The plain styles are the still picture (and the reduced-motion one): bong up, eyes closed. */
 .bong{animation:rip 6s ease-in-out infinite}
 .water{animation:level 6s ease-in-out infinite}
@@ -129,6 +129,9 @@ h1 em{font-style:normal;color:var(--accent);background:linear-gradient(transpare
 .puff.p1{animation:puff-a 6s ease-out infinite}
 .puff.p2{animation:puff-b 6s ease-out .45s infinite}
 .puff.p3{animation:puff-a 6s ease-out .9s infinite}
+.puff.p4{animation:puff-b 6s ease-out 1.3s infinite}
+.puff.p5{animation:puff-a 6s ease-out 1.7s infinite}
+.puff.p6{animation:puff-b 6s ease-out 2.1s infinite}
 /* the bong turns around her paws, so the water is turned back the other way to stay level */
 @keyframes rip{0%,54%,100%{transform:translate(100px,143px) rotate(-26deg) translate(-100px,-143px)}8%,46%{transform:translate(100px,143px) rotate(0deg) translate(-100px,-143px)}}
 @keyframes level{0%,54%,100%{transform:translate(100px,186px) rotate(26deg) translate(-100px,-186px)}8%,46%{transform:translate(100px,186px) rotate(0deg) translate(-100px,-186px)}}
@@ -154,7 +157,23 @@ h1 em{font-style:normal;color:var(--accent);background:linear-gradient(transpare
   80%{opacity:.7;transform:translate(64px,-58px) scale(1.2)}
   92%{opacity:.3;transform:translate(70px,-104px) scale(1.45)}
   100%{opacity:0;transform:translate(74px,-136px) scale(1.6)}}
-@media (prefers-reduced-motion: reduce){.mascot svg,.mascot svg *{animation:none !important} .theme .knob{transition:none}}
+/* ---------- the smoke-out ----------
+   Leave the page alone and Dino slowly smokes it out: clouds billow out of her mouth and pile up
+   over everything. Shaking the phone (or wiggling the mouse, or the button) clears the air.
+   The smoke never catches taps, so the page still works underneath. */
+.haze{position:fixed;inset:0;z-index:40;pointer-events:none;overflow:hidden}
+.haze .tint{position:absolute;inset:0;background:var(--haze);opacity:0;transition:opacity 1.5s ease}
+.haze-cloud{position:absolute;opacity:0;transition:opacity 1.4s ease,transform 2.6s cubic-bezier(.2,.7,.3,1)}
+.haze-cloud svg{display:block;width:100%;height:auto;overflow:visible;animation:drift 9s ease-in-out infinite alternate}
+.haze-cloud path{fill:var(--smoke);stroke:var(--smoke-line);stroke-width:2;vector-effect:non-scaling-stroke}
+.haze.clearing .haze-cloud{transition:opacity .8s ease,transform .9s cubic-bezier(.5,0,.8,.4)}
+.haze.clearing .tint{transition:opacity .8s ease}
+@keyframes drift{from{transform:translate(-12px,5px) rotate(-2deg)}to{transform:translate(12px,-6px) rotate(2deg)}}
+.clear-air{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));z-index:41;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);border:2px solid var(--smoke-line);background:var(--surface);color:var(--text);border-radius:999px;padding:10px 18px;font:inherit;font-size:15px;font-weight:800;box-shadow:var(--shadow);cursor:pointer;animation:nudge 2.4s ease-in-out infinite}
+.clear-air:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+@keyframes nudge{0%,100%{transform:translateX(-50%)}50%{transform:translateX(-50%) rotate(-2deg) scale(1.04)}}
+@media (prefers-reduced-motion: reduce){.mascot svg,.mascot svg *{animation:none !important} .theme .knob{transition:none}
+  .haze-cloud svg,.clear-air{animation:none} .haze-cloud,.haze.clearing .haze-cloud{transition:opacity 1.4s ease}}
 
 /* ---------- filters ---------- */
 .panel{margin-top:22px;background:var(--surface);border-radius:26px;padding:20px 22px;display:grid;gap:14px;box-shadow:var(--shadow)}
@@ -434,6 +453,9 @@ td.st{width:34px;padding-right:0}
           <g transform="translate(100 101)"><path class="puff p1" d="M-9 8 C-15 8 -16 0 -11 -2 C-12 -9 -3 -12 1 -7 C4 -12 13 -10 12 -3 C17 -2 17 6 12 8 Z"/></g>
           <g transform="translate(100 101)"><path class="puff p2" d="M9 8 C15 8 16 0 11 -2 C12 -9 3 -12 -1 -7 C-4 -12 -13 -10 -12 -3 C-17 -2 -17 6 -12 8 Z"/></g>
           <g transform="translate(100 101)"><path class="puff p3" d="M-7 6 C-12 6 -12 -1 -8 -2 C-8 -8 0 -9 2 -5 C5 -9 12 -6 10 -1 C13 0 13 6 9 6 Z"/></g>
+          <g transform="translate(100 101)"><path class="puff p4" d="M7 6 C12 6 12 -1 8 -2 C8 -8 0 -9 -2 -5 C-5 -9 -12 -6 -10 -1 C-13 0 -13 6 -9 6 Z"/></g>
+          <g transform="translate(100 101)"><path class="puff p5" d="M-9 8 C-15 8 -16 0 -11 -2 C-12 -9 -3 -12 1 -7 C4 -12 13 -10 12 -3 C17 -2 17 6 12 8 Z"/></g>
+          <g transform="translate(100 101)"><path class="puff p6" d="M9 8 C15 8 16 0 11 -2 C12 -9 3 -12 -1 -7 C-4 -12 -13 -10 -12 -3 C-17 -2 -17 6 -12 8 Z"/></g>
         </svg>
       </div>
     </div>
@@ -505,6 +527,126 @@ themeBtn.onclick = () => {
   showTheme();
 };
 showTheme();
+
+// Dino's smoke-out. When nobody touches the page for a while she starts filling it with smoke;
+// shake the phone, wiggle the mouse, press Esc or tap the button to clear the air.
+const dinoHaze = (() => {
+  const START = 10000, FILL = 40000, TICK = 500;   // starts after 10 s untouched, full 40 s later
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  const touch = matchMedia("(pointer: coarse)").matches;
+  const askMotion = typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission === "function";
+  let motionOK = !askMotion;   // iPhones only send shakes after a tap says yes
+  const box = document.createElement("div");
+  box.className = "haze"; box.setAttribute("aria-hidden", "true"); box.innerHTML = '<div class="tint"></div>';
+  const tint = box.firstChild;
+  // [left %, top %, width in vmin]: spread out so a full smoke-out covers the whole screen
+  const SPOTS = [[52,8,52],[8,14,46],[70,30,48],[30,32,44],[-6,46,50],[44,52,56],[78,58,44],[12,70,52],[56,78,50],
+                 [-4,88,46],[30,90,54],[74,90,48],[20,2,40],[86,6,38],[2,26,36],[60,40,40],[36,68,42],[88,74,40]];
+  const PATH = "M-9 8 C-15 8 -16 0 -11 -2 C-12 -9 -3 -12 1 -7 C4 -12 13 -10 12 -3 C17 -2 17 6 12 8 Z";
+  const clouds = SPOTS.map(([x, y, w], n) => {
+    const c = document.createElement("div");
+    c.className = "haze-cloud"; c.style.cssText = `left:${x}%;top:${y}%;width:${w}vmin`;
+    c.innerHTML = `<svg viewBox="-17 -12 34 21" style="animation-delay:${-n * 1.3}s"><path d="${PATH}"${n % 2 ? ' transform="scale(-1 1)"' : ""}/></svg>`;
+    box.append(c);
+    return c;
+  });
+  const btn = document.createElement("button");
+  btn.type = "button"; btn.className = "clear-air"; btn.hidden = true;
+  document.body.append(box, btn);
+  const label = () => btn.textContent = !touch ? "💨 Smoky in here! Wiggle your mouse to clear it"
+    : motionOK ? "💨 Smoky in here! Shake to clear it" : "💨 Smoky! Tap me, then shake";
+  label();
+
+  let level = 0, shown = 0, idle = 0;
+  function mouth() {   // where her mouth is on screen, so the clouds come out of it
+    const r = document.querySelector(".mascot svg").getBoundingClientRect();
+    return {x: r.left + r.width * 106 / 214, y: r.top + r.height * 113 / 238};
+  }
+  function billow(c) {
+    if (!reduce.matches) {
+      const m = mouth(), r = c.getBoundingClientRect();
+      c.style.transition = "none";
+      c.style.transform = `translate(${m.x - r.left - r.width / 2}px,${m.y - r.top - r.height / 2}px) scale(.12)`;
+      c.getBoundingClientRect();
+      c.style.transition = "";
+    }
+    c.style.transform = ""; c.style.opacity = ".93"; c.dataset.out = "1";
+  }
+  function render() {
+    tint.style.opacity = (Math.max(0, level - .15) / .85 * .82).toFixed(3);
+    const want = Math.round(level * clouds.length);
+    while (shown < want) billow(clouds[shown++]);
+    btn.hidden = level < .3;
+  }
+  function clear() {
+    idle = 0;
+    if (!level) return;
+    level = 0; shown = 0; btn.hidden = true; tint.style.opacity = "0";
+    box.classList.add("clearing");
+    clouds.forEach((c, n) => {   // whoosh, every cloud flies off the screen
+      if (c.dataset.out && !reduce.matches) c.style.transform = `translate(${Math.cos(n * 2.4) * 110}vw,${Math.sin(n * 2.4) * 110}vh) scale(1.4)`;
+      c.style.opacity = "0"; delete c.dataset.out;
+    });
+    label();
+    setTimeout(() => {
+      box.classList.remove("clearing");
+      clouds.slice(shown).forEach(c => { c.style.transition = "none"; c.style.transform = ""; c.getBoundingClientRect(); c.style.transition = ""; });
+    }, 1000);
+  }
+  setInterval(() => {
+    if (document.hidden) return;
+    idle += TICK;
+    if (idle > START && level < 1) { level = Math.min(1, level + TICK / FILL); render(); }
+  }, TICK);
+
+  // Using the page pauses the smoke (it doesn't clear it: that takes a shake).
+  const busy = () => { idle = 0; };
+  for (const ev of ["pointerdown", "keydown", "wheel", "touchstart", "scroll"]) addEventListener(ev, busy, {passive: true});
+  addEventListener("keydown", e => { if (e.key === "Escape") clear(); });
+
+  // A shake: three hard jolts within a second.
+  let last = null, jolts = [];
+  addEventListener("devicemotion", e => {
+    const a = e.accelerationIncludingGravity;
+    if (!a || a.x == null) return;
+    if (last && Math.abs(a.x - last.x) + Math.abs(a.y - last.y) + Math.abs(a.z - last.z) > 22) {
+      const now = performance.now();
+      jolts = jolts.filter(t => now - t < 1000).concat(now);
+      if (jolts.length >= 3) { jolts = []; clear(); }
+    }
+    last = {x: a.x, y: a.y, z: a.z};
+  });
+
+  // On a computer, a quick side-to-side mouse wiggle counts as a shake.
+  let lastX = null, dir = 0, travel = 0, flips = [];
+  addEventListener("pointermove", e => {
+    if (e.pointerType !== "mouse") return;
+    idle = 0;
+    if (lastX !== null) {
+      const dx = e.clientX - lastX, d = Math.sign(dx);
+      if (d && d !== dir) {
+        const now = performance.now();
+        if (travel > 30) flips = flips.filter(t => now - t < 1000).concat(now);
+        if (flips.length >= 5 && level) { flips = []; clear(); }
+        dir = d; travel = 0;
+      }
+      travel += Math.abs(dx);
+    }
+    lastX = e.clientX;
+  });
+
+  btn.onclick = () => {
+    if (touch && !motionOK && askMotion) {   // first tap on an iPhone: ask to feel shakes
+      DeviceMotionEvent.requestPermission().then(r => {
+        motionOK = r === "granted";
+        if (motionOK) btn.textContent = "📳 Now shake it!"; else clear();
+      }, clear);
+      return;
+    }
+    clear();
+  };
+  return {get level() { return level; }, fill(v) { level = v; render(); }, clear};
+})();
 
 // The local page has the price list embedded; the shared web version loads it from data.json.
 const EMBEDDED = /*__DATA__*/null;
