@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Reptard's Deal Lab</title>
+<title>Dino Deals</title>
 <meta name="description" content="Utah dispensary deals ranked by price per mg of THC.">
 <meta name="theme-color" content="#fbfdf9">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Deal Lab">
+<meta name="apple-mobile-web-app-title" content="Dino Deals">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -41,7 +41,7 @@ setTheme(savedTheme === "dark");
   --t3-bg:#f1f5f3; --t3-fg:#5e756d; --t4-bg:#fff0e0; --t4-fg:#c2700a; --zebra:#fcfefc;
   --hero:linear-gradient(135deg,#dbfaec 0%,#fff9ea 50%,#ffeef5 78%,#eeeaff 100%);
   --hero-line:#ffffff; --hero-glow:#ffffff; --glow-1:#e4fbef; --glow-2:#fff1f6;
-  --tog-bg:#fff1c2; --tog-line:#ffffff; --knob:#ffffff; --knob-ink:#ffb31a;
+  --tog-bg:#fff1c2; --tog-line:#ffffff; --knob:#ffffff; --knob-ink:#ffb31a; --smoke:#ffffff; --smoke-line:#cdc4f3;
   --shadow:0 2px 4px rgba(44,74,64,.04),0 10px 28px rgba(44,74,64,.07);
   --display:"Fredoka","Nunito",system-ui,sans-serif;
 }
@@ -57,7 +57,7 @@ setTheme(savedTheme === "dark");
   --t3-bg:#2a3352; --t3-fg:#aeb9d6; --t4-bg:#40301f; --t4-fg:#ffb46e; --zebra:#1b2340;
   --hero:linear-gradient(135deg,#173b3b 0%,#1e2649 50%,#30244c 78%,#272a58 100%);
   --hero-line:#2c3760; --hero-glow:rgba(143,208,255,.2); --glow-1:#163338; --glow-2:#2a2145;
-  --tog-bg:#2d2a55; --tog-line:#4a4585; --knob:#141a2e; --knob-ink:#cdc5ff;
+  --tog-bg:#2d2a55; --tog-line:#4a4585; --knob:#141a2e; --knob-ink:#cdc5ff; --smoke:#ece9ff; --smoke-line:#a99bff;
   --shadow:0 2px 4px rgba(0,0,0,.18),0 10px 28px rgba(0,0,0,.28);
 }
 *{box-sizing:border-box}
@@ -71,12 +71,15 @@ h2::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--
 a{color:inherit}
 
 /* ---------- hero ---------- */
-/* The two soft glows are background layers, so nothing hangs past the hero's edge
-   (an overhang would let the hero scroll sideways when the theme switch is focused). */
-.hero{position:relative;border:2px solid var(--hero-line);border-radius:28px;padding:30px 34px;display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center;overflow:hidden;box-shadow:var(--shadow);
+/* The two soft glows are background layers, so nothing hangs past the hero's edge.
+   overflow:clip (hidden where clip isn't supported) also means the hero is never a scroll box,
+   so focusing the theme switch can't slide it sideways, and Dino's smoke just fades at the edge.
+   No bottom padding: Dino stands on the bottom edge, and the text keeps its own. */
+.hero{position:relative;border:2px solid var(--hero-line);border-radius:28px;padding:30px 34px 0;display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center;overflow:hidden;overflow:clip;box-shadow:var(--shadow);
   background:radial-gradient(circle 212px at calc(100% - 80px) 60px,var(--hero-glow),transparent 70%),
     radial-gradient(circle 184px at 70px calc(100% - 20px),rgba(169,155,255,.25),transparent 70%),var(--hero)}
 .hero > *{position:relative;z-index:1}
+.hero .text{padding-bottom:30px}
 /* sun/moon switch in the hero's top corner */
 .hero .theme{position:absolute;top:16px;right:16px;z-index:2;width:60px;height:32px;padding:0;border:2px solid var(--tog-line);border-radius:999px;background:var(--tog-bg);cursor:pointer;box-shadow:0 2px 8px rgba(31,179,122,.14);transition:background-color .3s,border-color .3s}
 .theme::after{content:"";position:absolute;inset:-8px}
@@ -97,18 +100,61 @@ h1{font-family:var(--display);font-size:clamp(34px,5vw,52px);line-height:1.05;fo
 h1 em{font-style:normal;color:var(--accent);background:linear-gradient(transparent 62%,var(--mark) 62%);padding:0 4px;border-radius:6px}
 .sub{color:var(--muted);margin:0;font-size:16px;max-width:620px}
 
-.doc{position:relative;display:flex;justify-content:center;width:220px}
+/* ---------- Dino, the T. rex mascot ---------- */
+/* On wide screens she stands a little in from the right, so her smoke drifts up beside the switch, not into it. */
+.dino{display:flex;justify-content:center;width:220px;align-self:end;margin-right:30px}
 .mascot{width:200px}
-.mascot svg{display:block;width:100%;height:auto;overflow:visible;transform-origin:50% 100%;animation:bob 3s ease-in-out infinite}
+.mascot svg{display:block;width:100%;height:auto;overflow:visible;transform-origin:50% 100%;animation:breathe 6s ease-in-out infinite}
 .mascot:hover svg{animation:wiggle .6s ease-in-out infinite}
-.glint{animation:glint 3s ease-in-out infinite}
 .spark{transform-box:fill-box;transform-origin:center;animation:twinkle 2.4s ease-in-out infinite}
 .spark.s2{animation-delay:.8s} .spark.s3{animation-delay:1.6s}
-@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes breathe{0%,8%{transform:scale(1)}44%{transform:scale(1.025)}56%,100%{transform:scale(1)}}
 @keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}
-@keyframes glint{0%,70%,100%{opacity:.3}80%{opacity:1}}
 @keyframes twinkle{0%,100%{transform:scale(.6);opacity:.5}50%{transform:scale(1.15);opacity:1}}
-@media (prefers-reduced-motion: reduce){.mascot svg,.glint,.spark{animation:none} .theme .knob{transition:none}}
+/* Her bong rip, a 6-second loop: bring the bong up, pull (bubbles, glowing bowl, milky glass)
+   with her eyes closed, tip it away, then blow three puffs that drift up past her cheek.
+   The plain styles are the still picture (and the reduced-motion one): bong up, eyes closed. */
+.bong{animation:rip 6s ease-in-out infinite}
+.water{animation:level 6s ease-in-out infinite}
+.ember{animation:ember 6s linear infinite}
+.bubbles{animation:pull 6s linear infinite}
+.bub{transform-box:fill-box;transform-origin:center;animation:bub .7s linear infinite}
+.bub.b2{animation-delay:-.23s} .bub.b3{animation-delay:-.47s}
+.chamber{opacity:.5;animation:chamber 6s ease-in-out infinite}
+.eyes-open{opacity:0;animation:eyes-open 6s linear infinite}
+.eyes-shut{animation:eyes-shut 6s linear infinite}
+.m-o{opacity:0;animation:mouth-o 6s linear infinite}
+.m-pucker{animation:pucker 6s linear infinite}
+.puff{opacity:0;fill:var(--smoke);stroke:var(--smoke-line);stroke-width:1.6;stroke-linejoin:round;transform-box:fill-box;transform-origin:center}
+.puff.p1{animation:puff-a 6s ease-out infinite}
+.puff.p2{animation:puff-b 6s ease-out .45s infinite}
+.puff.p3{animation:puff-a 6s ease-out .9s infinite}
+/* the bong turns around her paws, so the water is turned back the other way to stay level */
+@keyframes rip{0%,54%,100%{transform:translate(100px,143px) rotate(-26deg) translate(-100px,-143px)}8%,46%{transform:translate(100px,143px) rotate(0deg) translate(-100px,-143px)}}
+@keyframes level{0%,54%,100%{transform:translate(100px,186px) rotate(26deg) translate(-100px,-186px)}8%,46%{transform:translate(100px,186px) rotate(0deg) translate(-100px,-186px)}}
+@keyframes ember{0%,8%{opacity:0}11%{opacity:1}16%{opacity:.65}21%{opacity:1}27%{opacity:.7}33%{opacity:1}39%{opacity:.75}45%{opacity:1}49%,100%{opacity:0}}
+@keyframes pull{0%,10%{opacity:0}13%,44%{opacity:1}47%,100%{opacity:0}}
+@keyframes bub{0%{transform:translateY(0) scale(.6);opacity:0}20%{opacity:1}100%{transform:translateY(-11px) scale(1.1);opacity:0}}
+@keyframes chamber{0%,10%{opacity:0}44%{opacity:.92}50%,100%{opacity:0}}
+@keyframes eyes-open{0%,9.9%{opacity:1}10%,47.9%{opacity:0}48%,100%{opacity:1}}
+@keyframes eyes-shut{0%,9.9%{opacity:0}10%,47.9%{opacity:1}48%,100%{opacity:0}}
+@keyframes mouth-o{0%,5.9%{opacity:1}6%,49.9%{opacity:0}50%,100%{opacity:1}}
+@keyframes pucker{0%,5.9%{opacity:0}6%,49.9%{opacity:1}50%,100%{opacity:0}}
+@keyframes puff-a{0%,50%{opacity:0;transform:translate(0px,0px) scale(.3)}
+  53%{opacity:.95;transform:translate(8px,2px) scale(.6)}
+  60%{opacity:.95;transform:translate(30px,4px) scale(.85)}
+  68%{opacity:.9;transform:translate(56px,-10px) scale(1)}
+  80%{opacity:.7;transform:translate(74px,-52px) scale(1.2)}
+  92%{opacity:.3;transform:translate(82px,-100px) scale(1.45)}
+  100%{opacity:0;transform:translate(86px,-130px) scale(1.6)}}
+@keyframes puff-b{0%,50%{opacity:0;transform:translate(0px,0px) scale(.3)}
+  53%{opacity:.95;transform:translate(6px,0px) scale(.6)}
+  60%{opacity:.95;transform:translate(26px,0px) scale(.85)}
+  68%{opacity:.9;transform:translate(50px,-14px) scale(1)}
+  80%{opacity:.7;transform:translate(64px,-58px) scale(1.2)}
+  92%{opacity:.3;transform:translate(70px,-104px) scale(1.45)}
+  100%{opacity:0;transform:translate(74px,-136px) scale(1.6)}}
+@media (prefers-reduced-motion: reduce){.mascot svg,.mascot svg *{animation:none !important} .theme .knob{transition:none}}
 
 /* ---------- filters ---------- */
 .panel{margin-top:22px;background:var(--surface);border-radius:26px;padding:20px 22px;display:grid;gap:14px;box-shadow:var(--shadow)}
@@ -131,7 +177,7 @@ label.tog input{width:18px;height:18px;accent-color:var(--accent)}
 #csv{background:var(--sun-soft);border-color:var(--sun)}
 .actions{margin-left:auto;display:flex;gap:8px}
 
-/* ---------- Reptard's picks ---------- */
+/* ---------- Dino's picks ---------- */
 .summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:18px 0 24px}
 .card{min-width:0;background:var(--surface);border-radius:24px;padding:18px 20px;box-shadow:var(--shadow);position:relative;border-top:6px solid var(--c,var(--accent));transition:transform .15s}
 .card:hover{transform:translateY(-3px)}
@@ -203,20 +249,26 @@ td.st{width:34px;padding-right:0}
 .foot{color:var(--muted);font-size:13px;margin-top:20px;max-width:900px}
 .more{display:block;margin:14px auto 0}
 @media (max-width:820px){
-  .hero{padding:22px 18px;gap:12px}
+  .hero{padding:22px 18px 0;gap:12px}
+  .hero .text{padding-bottom:22px}
   .hero .theme{top:12px;right:12px}
-  .doc{width:auto;align-self:end}
+  .dino{width:auto;margin-right:0}
   .mascot{width:130px}
 }
 @media (max-width:700px){
   h1{font-size:34px}
   h2{font-size:21px;margin-top:30px}
-  .hero{padding:20px 16px;border-radius:24px}
   .sub{font-size:15px}
-  .hero{grid-template-columns:minmax(0,1fr) auto;align-items:start}
-  .doc{align-self:start;padding-top:34px}
-  .mascot{width:92px}
-  .hero > *,.row > *{min-width:0}
+  /* The title gets the full width; the blurb sits beside Dino, who stands on the bottom edge
+     with room above her for the smoke (no empty gap under her). */
+  .hero{padding:20px 16px 0;border-radius:24px;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"eye eye" "title title" "sub dino";column-gap:6px;row-gap:0;align-items:start}
+  .hero .text{display:contents}
+  .hero .eyebrow{grid-area:eye;justify-self:start}
+  .hero h1{grid-area:title}
+  .hero .sub{grid-area:sub;padding-bottom:20px}
+  .dino{grid-area:dino;align-self:end}
+  .mascot{width:136px}
+  .hero > *,.hero .text > *,.row > *{min-width:0}
   .panel{padding:16px;border-radius:22px;gap:12px}
   .row{grid-template-columns:1fr;gap:6px}
   .row > .lbl{font-size:14px}
@@ -264,14 +316,17 @@ td.st{width:34px;padding-right:0}
 <div class="wrap">
   <header class="hero">
     <button class="theme" id="themeBtn" type="button" role="switch" aria-checked="false" aria-label="Dark mode" title="Switch to dark mode"><span class="knob" aria-hidden="true"><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.6"/><path d="M12 1.8v2.6M12 19.6v2.6M1.8 12h2.6M19.6 12h2.6M4.8 4.8l1.8 1.8M17.4 17.4l1.8 1.8M4.8 19.2l1.8-1.8M17.4 6.6l1.8-1.8"/></svg><svg class="moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></span></button>
-    <div>
+    <div class="text">
       <span class="eyebrow"><span class="cross"></span>THC price lab</span>
-      <h1>Reptard's <em>Deal Lab</em></h1>
+      <h1>Dino <em>Deals</em></h1>
       <p class="sub" id="sub"></p>
     </div>
-    <div class="doc">
-      <div class="mascot" role="img" aria-label="Reptard, the deal-hunting T. rex in a lab coat">
+    <div class="dino">
+      <div class="mascot" role="img" aria-label="Dino, a girl T. rex in a pink bow and lab coat, taking a hit from a bong and blowing smoke">
         <svg viewBox="-6 -12 214 238" role="img" aria-hidden="true">
+          <defs>
+            <clipPath id="flaskIn"><path d="M94 98 L94 146 C94 150 92 152 90 155 L75 180 C72 185 72 192 80 193 L120 193 C128 192 128 185 125 180 L110 155 C108 152 106 150 106 146 L106 98 Z"/></clipPath>
+          </defs>
           <!-- sparkles -->
           <path class="spark" d="M24 30 Q25.8 37.2 33 39 Q25.8 40.8 24 48 Q22.2 40.8 15 39 Q22.2 37.2 24 30Z" fill="#ffd257"/>
           <path class="spark s2" d="M150 -6 Q151.4 -0.4 157 1 Q151.4 2.4 150 8 Q148.6 2.4 143 1 Q148.6 -0.4 150 -6Z" fill="#a99bff"/>
@@ -284,7 +339,7 @@ td.st{width:34px;padding-right:0}
             <path d="M157 176 L163 164 L169 178 Z"/><path d="M172 180 L180 168 L184 182 Z"/><path d="M186 180 L196 171 L196 183 Z"/>
           </g>
           <path d="M144 171 C162 173 178 183 192 180 C199 178 204 173 208 164 C209 177 203 191 190 196 C173 201 157 198 144 195 Z" fill="#8fdc7a" stroke="#5bb766" stroke-width="2.5" stroke-linejoin="round"/>
-          <!-- legs + sneakers -->
+          <!-- legs + pink sneakers -->
           <rect x="81" y="190" width="15" height="22" rx="7" fill="#8fdc7a" stroke="#5bb766" stroke-width="2"/>
           <rect x="104" y="190" width="15" height="22" rx="7" fill="#8fdc7a" stroke="#5bb766" stroke-width="2"/>
           <path d="M74 216 q0 -9 13 -9 q9 0 10 9z" fill="#ff8fb3"/>
@@ -296,12 +351,11 @@ td.st{width:34px;padding-right:0}
           <path d="M85 117 L100 148 L115 117 Z" fill="#e3f7cf"/>
           <path d="M84 116 L100 150 L116 116" fill="none" stroke="#cfe6dc" stroke-width="2.5" stroke-linejoin="round"/>
           <line x1="100" y1="150" x2="100" y2="201" stroke="#e3f0ea" stroke-width="2"/>
-          <circle cx="105" cy="165" r="2.4" fill="#ffc53d"/><circle cx="105" cy="180" r="2.4" fill="#ffc53d"/>
-          <rect x="117" y="151" width="21" height="16" rx="5" fill="#f6fbf8" stroke="#cfe6dc" stroke-width="2"/>
-          <rect x="121.5" y="140" width="5" height="15" rx="2.5" fill="#7cc8ff"/>
-          <rect x="129" y="143" width="5" height="12" rx="2.5" fill="#ff8fb3"/>
+          <rect x="125" y="150" width="4.6" height="14" rx="2.3" fill="#7cc8ff"/>
+          <rect x="132" y="153" width="4.6" height="11" rx="2.3" fill="#ff8fb3"/>
+          <rect x="121" y="160" width="20" height="15" rx="5" fill="#f6fbf8" stroke="#cfe6dc" stroke-width="2"/>
           <!-- leaf badge -->
-          <g transform="translate(75 150) scale(.62)" fill="#6cc46a" stroke="#4a9e57" stroke-width="2" stroke-linejoin="round">
+          <g transform="translate(62 192) scale(.55)" fill="#6cc46a" stroke="#4a9e57" stroke-width="2" stroke-linejoin="round">
             <path d="M0 -4 C3.4 -9 3.8 -16 0 -25 C-3.8 -16 -3.4 -9 0 -4Z"/>
             <path transform="rotate(-36 0 -4)" d="M0 -4 C3 -8.5 3.4 -14 0 -21 C-3.4 -14 -3 -8.5 0 -4Z"/>
             <path transform="rotate(36 0 -4)" d="M0 -4 C3 -8.5 3.4 -14 0 -21 C-3.4 -14 -3 -8.5 0 -4Z"/>
@@ -309,60 +363,77 @@ td.st{width:34px;padding-right:0}
             <path transform="rotate(72 0 -4)" d="M0 -4 C2.4 -7 2.7 -11 0 -15 C-2.7 -11 -2.4 -7 0 -4Z"/>
             <path d="M0 -4 L0 4" fill="none"/>
           </g>
-          <!-- bow tie -->
-          <path d="M100 125 L89.5 119 Q87.5 125 89.5 131 Z M100 125 L110.5 119 Q112.5 125 110.5 131 Z" fill="#a99bff" stroke="#8b7cf0" stroke-width="1.6" stroke-linejoin="round"/>
-          <circle cx="100" cy="125" r="3.2" fill="#8b7cf0"/>
-          <!-- tiny left arm + clipboard -->
-          <rect x="19" y="139" width="27" height="36" rx="6" fill="#ffd98a" stroke="#f0b94a" stroke-width="2"/>
-          <rect x="23" y="145" width="19" height="25" rx="3.5" fill="#ffffff"/>
-          <rect x="27" y="135.5" width="11" height="6" rx="3" fill="#a99bff"/>
-          <path d="M26 152 l2.5 2.5 4.5-5" fill="none" stroke="#1fb37a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-          <line x1="35" y1="152" x2="39" y2="152" stroke="#d9e9e2" stroke-width="2" stroke-linecap="round"/>
-          <path d="M26 161 l2.5 2.5 4.5-5" fill="none" stroke="#1fb37a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-          <line x1="35" y1="161" x2="39" y2="161" stroke="#d9e9e2" stroke-width="2" stroke-linecap="round"/>
-          <path d="M61 125 Q53 128 50 135" fill="none" stroke="#cfe6dc" stroke-width="15" stroke-linecap="round"/>
-          <path d="M61 125 Q53 128 50 135" fill="none" stroke="#ffffff" stroke-width="10.5" stroke-linecap="round"/>
-          <circle cx="47.5" cy="140" r="5.5" fill="#8fdc7a" stroke="#5bb766" stroke-width="2"/>
-          <!-- tiny right arm + a very long magnifier -->
-          <path d="M139 125 Q147 128 150 135" fill="none" stroke="#cfe6dc" stroke-width="15" stroke-linecap="round"/>
-          <path d="M139 125 Q147 128 150 135" fill="none" stroke="#ffffff" stroke-width="10.5" stroke-linecap="round"/>
-          <line x1="154" y1="138" x2="174.5" y2="80" stroke="#a99bff" stroke-width="6" stroke-linecap="round"/>
-          <circle cx="152.5" cy="140" r="5.5" fill="#8fdc7a" stroke="#5bb766" stroke-width="2"/>
-          <circle cx="182" cy="62" r="17" fill="#e6f6ff" stroke="#a99bff" stroke-width="5"/>
-          <text x="182" y="69.5" font-size="20" font-weight="800" fill="#1fb37a" text-anchor="middle" font-family="Fredoka,system-ui,sans-serif">¢</text>
-          <path class="glint" d="M171 56 q3 -8 11 -10" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/>
-          <!-- T-rex head: spikes, head, snout -->
+          <!-- head: spikes, head, snout -->
           <g fill="#ffb36b" stroke="#f0924a" stroke-width="2" stroke-linejoin="round">
             <path d="M85 23 L89 7 L97 20 Z"/><path d="M96 19 L103 1 L110 19 Z"/><path d="M109 20 L117 7 L120 24 Z"/>
           </g>
           <path d="M100 18 C130 18 150 32 151 58 C152 76 157 90 153 104 C148 118 127 123 100 123 C73 123 52 118 47 104 C43 90 48 76 49 58 C50 32 70 18 100 18 Z" fill="#8fdc7a" stroke="#5bb766" stroke-width="2.5" stroke-linejoin="round"/>
-          <ellipse cx="82" cy="30" rx="14" ry="5" fill="#ffffff" opacity=".3" transform="rotate(-10 82 30)"/>
+          <ellipse cx="84" cy="31" rx="12" ry="4.5" fill="#ffffff" opacity=".3" transform="rotate(-10 84 31)"/>
           <g fill="#74c766" opacity=".75">
-            <circle cx="66" cy="36" r="3.4"/><circle cx="134" cy="38" r="3"/><circle cx="58" cy="66" r="2.6"/><circle cx="142" cy="70" r="3.2"/><circle cx="127" cy="28" r="2"/>
+            <circle cx="134" cy="38" r="3"/><circle cx="58" cy="66" r="2.6"/><circle cx="142" cy="70" r="3.2"/><circle cx="127" cy="28" r="2"/>
           </g>
           <ellipse cx="100" cy="77" rx="28" ry="14" fill="#a6e892"/>
           <ellipse cx="92" cy="74" rx="2.7" ry="1.9" fill="#3d6b4c" transform="rotate(-20 92 74)"/>
           <ellipse cx="108" cy="74" rx="2.7" ry="1.9" fill="#3d6b4c" transform="rotate(20 108 74)"/>
-          <!-- face -->
-          <path d="M65 37 q13 -9 26 -1" fill="none" stroke="#5bb766" stroke-width="3.2" stroke-linecap="round"/>
-          <path d="M109 36 q13 -8 26 1" fill="none" stroke="#5bb766" stroke-width="3.2" stroke-linecap="round"/>
-          <g fill="none" stroke="#a99bff" stroke-width="2.6" stroke-linecap="round">
-            <path d="M66.5 47 L55 43"/><path d="M133.5 47 L145 43"/><path d="M89.5 49 q10.5 -5 21 0"/>
+          <!-- pink bow -->
+          <g transform="rotate(-16 64 23)">
+            <path d="M64 23 C57 11 44 12 44 23 C44 34 57 35 64 23 Z M64 23 C71 11 84 12 84 23 C84 34 71 35 64 23 Z" fill="#ff8fb3" stroke="#f0679a" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M50 18.5 q3 -3 7 -1.5 M78 18.5 q-3 -3 -7 -1.5" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" opacity=".7"/>
+            <ellipse cx="64" cy="23" rx="4.6" ry="5.2" fill="#ff6f9f" stroke="#f0679a" stroke-width="1.6"/>
           </g>
-          <circle cx="78" cy="50" r="11.5" fill="#ffffff" fill-opacity=".7" stroke="#a99bff" stroke-width="3"/>
-          <circle cx="122" cy="50" r="11.5" fill="#ffffff" fill-opacity=".7" stroke="#a99bff" stroke-width="3"/>
-          <ellipse cx="78" cy="51" rx="4.4" ry="5.2" fill="#2c3a35"/><ellipse cx="122" cy="51" rx="4.4" ry="5.2" fill="#2c3a35"/>
-          <circle cx="80" cy="48.7" r="1.8" fill="#fff"/><circle cx="124" cy="48.7" r="1.8" fill="#fff"/>
-          <circle cx="76.6" cy="53.4" r=".9" fill="#fff"/><circle cx="120.6" cy="53.4" r=".9" fill="#fff"/>
+          <!-- face -->
+          <path d="M66 36 q12 -8 24 -1" fill="none" stroke="#5bb766" stroke-width="2.8" stroke-linecap="round"/>
+          <path d="M110 35 q12 -7 24 1" fill="none" stroke="#5bb766" stroke-width="2.8" stroke-linecap="round"/>
+          <g class="eyes-open">
+            <ellipse cx="78" cy="51" rx="6.6" ry="7.8" fill="#2c3a35"/><ellipse cx="122" cy="51" rx="6.6" ry="7.8" fill="#2c3a35"/>
+            <circle cx="80.6" cy="47.8" r="2.4" fill="#fff"/><circle cx="124.6" cy="47.8" r="2.4" fill="#fff"/>
+            <circle cx="75.8" cy="54.6" r="1.1" fill="#fff"/><circle cx="119.8" cy="54.6" r="1.1" fill="#fff"/>
+            <g fill="none" stroke="#2c3a35" stroke-width="2.2" stroke-linecap="round">
+              <path d="M72.4 45.6 l-4.8 -3.6"/><path d="M71.6 49.4 l-5.6 -1"/><path d="M75 43.6 l-2.6 -4.8"/>
+              <path d="M127.6 45.6 l4.8 -3.6"/><path d="M128.4 49.4 l5.6 -1"/><path d="M125 43.6 l2.6 -4.8"/>
+            </g>
+          </g>
+          <g class="eyes-shut" fill="none" stroke="#2c3a35" stroke-width="2.6" stroke-linecap="round">
+            <path d="M70.5 50 Q78 56.5 85.5 50"/><path d="M114.5 50 Q122 56.5 129.5 50"/>
+            <path d="M71.8 51.8 l-4.6 2.2"/><path d="M74 53.8 l-3 3.6"/>
+            <path d="M128.2 51.8 l4.6 2.2"/><path d="M126 53.8 l3 3.6"/>
+          </g>
           <ellipse cx="59" cy="86" rx="7" ry="4.2" fill="#ff8fb3" opacity=".55"/>
           <ellipse cx="141" cy="86" rx="7" ry="4.2" fill="#ff8fb3" opacity=".55"/>
-          <!-- big toothy grin -->
-          <path d="M66 92 Q100 104 134 92 Q128 116 100 117 Q72 116 66 92 Z" fill="#7a3a48" stroke="#5bb766" stroke-width="2" stroke-linejoin="round"/>
-          <path d="M86 111 Q100 102 114 111 Q100 117 86 111 Z" fill="#ff8fa3"/>
-          <g fill="#ffffff" stroke="#ffffff" stroke-width="1" stroke-linejoin="round">
-            <path d="M73 94.6 L76 100.5 L79 95.4 Z"/><path d="M85 97 L88 103 L91 97.6 Z"/>
-            <path d="M109 97.6 L112 103 L115 97 Z"/><path d="M121 95.4 L124 100.5 L127 94.6 Z"/>
+          <!-- mouth: an "o" to blow smoke, or pink lips on the mouthpiece -->
+          <ellipse class="m-o" cx="100" cy="103" rx="6.4" ry="5.6" fill="#7a3a48" stroke="#ff7aa2" stroke-width="3"/>
+          <ellipse class="m-pucker" cx="100" cy="100" rx="13" ry="5.8" fill="#ff7aa2" stroke="#e8608e" stroke-width="1.4"/>
+          <!-- the bong: at her lips while she pulls, tipped away while she blows smoke -->
+          <g class="bong">
+            <path d="M68 161 L90 187" stroke="#7cc8ff" stroke-width="6.4" stroke-linecap="round"/>
+            <path d="M68 161 L90 187" stroke="#e9f8ff" stroke-width="3" stroke-linecap="round"/>
+            <path d="M94 98 L94 146 C94 150 92 152 90 155 L75 180 C72 185 72 192 80 193 L120 193 C128 192 128 185 125 180 L110 155 C108 152 106 150 106 146 L106 98 Z" fill="#dff4ff" fill-opacity=".6" stroke="#7cc8ff" stroke-width="2.4" stroke-linejoin="round"/>
+            <g clip-path="url(#flaskIn)">
+              <path class="water" d="M46 179 Q54 175.5 62 179 T78 179 T94 179 T110 179 T126 179 T142 179 T158 179 V214 H46 Z" fill="#7cc8ff" fill-opacity=".55"/>
+              <g class="bubbles" fill="#ffffff" stroke="#7cc8ff" stroke-width=".8">
+                <circle class="bub" cx="91" cy="189" r="2.2"/><circle class="bub b2" cx="95.5" cy="190" r="1.7"/><circle class="bub b3" cx="88.5" cy="188" r="1.5"/>
+              </g>
+              <path class="chamber" d="M70 96 H130 V179 Q122 176 118 179 T102 179 T86 179 T70 179 Z" fill="#ffffff"/>
+            </g>
+            <path d="M97.5 104 V140 M86 162 L79.5 174" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" opacity=".9"/>
+            <rect x="92" y="96.5" width="16" height="4.5" rx="2.2" fill="#ff8fb3" stroke="#f0679a" stroke-width="1.2"/>
+            <path d="M60 151 Q60 149 62 149 L74 149 Q76 149 76 151 L72.5 160 Q71 163 68 163 Q65 163 63.5 160 Z" fill="#ff8fb3" stroke="#f0679a" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="M61.5 150 Q68 141.5 74.5 150 Z" fill="#6cc46a" stroke="#4a9e57" stroke-width="1.4" stroke-linejoin="round"/>
+            <g class="ember">
+              <circle cx="68" cy="146" r="9" fill="#ffb36b" opacity=".35"/>
+              <ellipse cx="68" cy="146.6" rx="5" ry="3" fill="#ff7a3d"/>
+              <ellipse cx="68" cy="146.8" rx="2.6" ry="1.5" fill="#ffd257"/>
+            </g>
           </g>
+          <!-- tiny arms; her paws hold the neck, and the bong tips around them -->
+            <path d="M75 131 Q80 137 88 142 M125 131 Q120 137 112 142" fill="none" stroke="#cfe6dc" stroke-width="15" stroke-linecap="round"/>
+            <path d="M75 131 Q80 137 88 142 M125 131 Q120 137 112 142" fill="none" stroke="#ffffff" stroke-width="10.5" stroke-linecap="round"/>
+            <circle cx="91" cy="143" r="5.5" fill="#8fdc7a" stroke="#5bb766" stroke-width="2"/>
+            <circle cx="109" cy="143" r="5.5" fill="#8fdc7a" stroke="#5bb766" stroke-width="2"/>
+          <!-- smoke she blows out -->
+          <g transform="translate(100 101)"><path class="puff p1" d="M-9 8 C-15 8 -16 0 -11 -2 C-12 -9 -3 -12 1 -7 C4 -12 13 -10 12 -3 C17 -2 17 6 12 8 Z"/></g>
+          <g transform="translate(100 101)"><path class="puff p2" d="M9 8 C15 8 16 0 11 -2 C12 -9 3 -12 -1 -7 C-4 -12 -13 -10 -12 -3 C-17 -2 -17 6 -12 8 Z"/></g>
+          <g transform="translate(100 101)"><path class="puff p3" d="M-7 6 C-12 6 -12 -1 -8 -2 C-8 -8 0 -9 2 -5 C5 -9 12 -6 10 -1 C13 0 13 6 9 6 Z"/></g>
         </svg>
       </div>
     </div>
@@ -394,7 +465,7 @@ td.st{width:34px;padding-right:0}
     </div></div>
   </div>
 
-  <h2>Reptard's picks</h2>
+  <h2>Dino's picks</h2>
   <div class="summary" id="summary"></div>
 
   <div class="legend"><span id="legendLead"></span>
@@ -641,7 +712,7 @@ function render(){
      <div class="go">View product →</div></a>`).join("");
   const empty = state.favs && !favs.size
     ? `<b>No favorites yet.</b>Tap the ★ next to any product to save it here.`
-    : `<b>Reptard came up empty.</b>No deals match these filters. Try loosening them, or tick “Show all products”.`;
+    : `<b>Dino came up empty.</b>No deals match these filters. Try loosening them, or tick “Show all products”.`;
   $("body").innerHTML = rows.slice(0, shown).map((i, n) => `<tr class="${i.tier?"t"+i.tier:""}">
     <td class="st"><button class="star ${favs.has(i.key)?"on":""}" data-n="${n}" title="${favs.has(i.key)?"Remove from":"Add to"} favorites" aria-label="Favorite" aria-pressed="${favs.has(i.key)}">★</button></td>
     <td class="prod"><div class="brand">${esc(i.brand)}</div><a href="${esc(i.url)}" target="_blank" rel="noopener">${esc(i.name)}</a>${i.is_new||i.deal||i.note?`<div class="tags">${i.is_new?`<span class="newb">New</span>`:""}${i.deal?`<span class="deal">${esc(i.deal)}</span>`:""}${i.note?`<span class="note">${esc(i.note)}</span>`:""}</div>`:""}</td>
