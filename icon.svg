@@ -1,20 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#14402f"/><stop offset=".55" stop-color="#0c201b"/><stop offset="1" stop-color="#1e1740"/>
+      <stop offset="0" stop-color="#ffe6f1"/><stop offset=".5" stop-color="#f1ecff"/><stop offset="1" stop-color="#dcf6e8"/>
     </linearGradient>
     <radialGradient id="glow" cx=".5" cy=".5" r=".5">
-      <stop offset="0" stop-color="#3fe0a4" stop-opacity=".5"/><stop offset=".6" stop-color="#3fe0a4" stop-opacity=".1"/><stop offset="1" stop-color="#3fe0a4" stop-opacity="0"/>
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".9"/><stop offset=".7" stop-color="#ffffff" stop-opacity=".25"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
     </radialGradient>
   </defs>
   <rect width="512" height="512" fill="url(#bg)"/>
-  <circle cx="256" cy="250" r="250" fill="url(#glow)"/>
-  <svg x="0" y="0" width="512" height="512" viewBox="12 -4 198 198">
+  <circle cx="270" cy="250" r="230" fill="url(#glow)"/>
+  <svg x="0" y="0" width="512" height="512" viewBox="-24 -14 236 236">
           <defs>
             <clipPath id="flaskIn"><path d="M94 98 L94 146 C94 150 92 152 90 155 L75 180 C72 185 72 192 80 193 L120 193 C128 192 128 185 125 180 L110 155 C108 152 106 150 106 146 L106 98 Z"/></clipPath>
           </defs>
-          <!-- sparkles -->
-          <path d="M24 30 Q25.8 37.2 33 39 Q25.8 40.8 24 48 Q22.2 40.8 15 39 Q22.2 37.2 24 30Z" fill="#ffd257"/>
           <path d="M150 -6 Q151.4 -0.4 157 1 Q151.4 2.4 150 8 Q148.6 2.4 143 1 Q148.6 -0.4 150 -6Z" fill="#a99bff"/>
           <path d="M196 110 Q197.2 114.8 202 116 Q197.2 117.2 196 122 Q194.8 117.2 190 116 Q194.8 114.8 196 110Z" fill="#7cc8ff"/>
           <!-- tail, with spikes peeking over the top -->
@@ -77,7 +75,7 @@
           <ellipse cx="141" cy="86" rx="7" ry="4.2" fill="#ff8fb3" opacity=".55"/>
           <!-- mouth: an "o" to blow smoke, or pink lips on the mouthpiece -->
           <ellipse cx="100" cy="100" rx="13" ry="5.8" fill="#ff7aa2" stroke="#e8608e" stroke-width="1.4"/>
-          <!-- the bong, hugged by her tiny arms -->
+          <!-- the bong: at her lips while she pulls, tipped away while she blows smoke -->
           <g>
             <path d="M68 161 L90 187" stroke="#7cc8ff" stroke-width="6.4" stroke-linecap="round"/>
             <path d="M68 161 L90 187" stroke="#e9f8ff" stroke-width="3" stroke-linecap="round"/>
@@ -87,7 +85,7 @@
               <g fill="#ffffff" stroke="#7cc8ff" stroke-width=".8">
                 <circle cx="91" cy="189" r="2.2"/><circle cx="95.5" cy="190" r="1.7"/><circle cx="88.5" cy="188" r="1.5"/>
               </g>
-              <path opacity=".5" d="M70 96 H130 V179 Q122 176 118 179 T102 179 T86 179 T70 179 Z" fill="#ffffff"/>
+              <path opacity=".45" d="M70 96 H130 V179 Q122 176 118 179 T102 179 T86 179 T70 179 Z" fill="#ffffff"/>
             </g>
             <path d="M97.5 104 V140 M86 162 L79.5 174" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" opacity=".9"/>
             <rect x="92" y="96.5" width="16" height="4.5" rx="2.2" fill="#ff8fb3" stroke="#f0679a" stroke-width="1.2"/>
@@ -104,5 +102,5 @@
             <path d="M75 131 Q80 137 88 142 M125 131 Q120 137 112 142" fill="none" stroke="#ffffff" stroke-width="10.5" stroke-linecap="round"/>
             <circle cx="91" cy="143" r="5.5" fill="#8fdc7a" stroke="#5bb766" stroke-width="2"/>
             <circle cx="109" cy="143" r="5.5" fill="#8fdc7a" stroke="#5bb766" stroke-width="2"/>
-          </svg>
+        <path d="M66 140 C60 131 53 139 46 133 C40 127 35 134 28 128" fill="none" stroke="#cdc4f3" stroke-width="8" stroke-linecap="round"/><path d="M66 140 C60 131 53 139 46 133 C40 127 35 134 28 128" fill="none" stroke="#ffffff" stroke-width="4.6" stroke-linecap="round"/><g fill="#cdc4f3"><circle cx="-9" cy="121" r="10.4"/><circle cx="1" cy="112" r="13.4"/><circle cx="14" cy="115" r="12.4"/><circle cx="22" cy="123" r="9.4"/><circle cx="8" cy="125" r="11.4"/><circle cx="-4" cy="127" r="9.4"/></g><g fill="#ece8fb"><circle cx="-9" cy="121" r="8"/><circle cx="1" cy="112" r="11"/><circle cx="14" cy="115" r="10"/><circle cx="22" cy="123" r="7"/><circle cx="8" cy="125" r="9"/><circle cx="-4" cy="127" r="7"/></g><g fill="#ffffff"><circle cx="-9" cy="119.24" r="6.7"/><circle cx="1" cy="109.58" r="9.2"/><circle cx="14" cy="112.8" r="8.4"/><circle cx="22" cy="121.46" r="5.9"/><circle cx="8" cy="123.02" r="7.6"/><circle cx="-4" cy="125.46" r="5.9"/></g><ellipse cx="-2.8" cy="106.5" rx="3.3" ry="1.8" fill="#ffffff"/><g fill="none" stroke="#cdc4f3" stroke-width="2.6"><circle cx="-2" cy="90" r="6"/><circle cx="10" cy="78" r="3.8"/></g><path d="M182 16 Q183.6 22.4 190 24 Q183.6 25.6 182 32 Q180.4 25.6 174 24 Q180.4 22.4 182 16Z" fill="#ffd257"/>  </svg>
 </svg>
